@@ -1254,6 +1254,13 @@
       "rationale": "Authorize frozen #1351 measured by closed #1352: move five existing Dependabot singleton workflow/run-definition GETs to the accepted bounded authenticated GET-only reader. Preserve exact endpoints, typed wake/proof/workflow-definition consumers, helper identity, run-scoped tokens, protected checks, all mutations, and merge sequencing. No trigger, permission, mutation replay, secret/OIDC, required-check reduction, ruleset, merge, direct-main, or bypass authority is added."
     },
     {
+      "baseBomSha256": "2f9d76c26194b0ba90e4d79e9fd69ef76b8a57741c89ef862dd19059d4eac93b",
+      "candidateBomSha256": "2f9d76c26194b0ba90e4d79e9fd69ef76b8a57741c89ef862dd19059d4eac93b",
+      "expansionSha256": "034db3982587b7b5a53114dc4bc2e62808aa1a12fbbeced3953bdd28205617a9",
+      "id": "cap-dependency-review-release-reconciliation-v1",
+      "rationale": "Prior-authorize frozen #2166 tree 5596fda6d9ee2f75ac3c39d9a47e50adb79ce1f8, measured in closed #2167: 3 exact trusted-source/signed-release expansions, 0 reductions; TCB SHA256 be91eeb1a725e6074db9134bb7960823258780fd63adc131ddb9e56bcfbbd043. Admit only the official signed actions/dependency-review-action release, atomic pin/lock proof and unchanged fail-closed gates; no new permissions, secrets, OIDC, required-check reduction, privileged mutation, ruleset, or merge bypass."
+    },
+    {
       "baseBomSha256": "d78302730fd243e92efc1a00e165d8214bf84ba4385992fe3b4582e6ad12fa30",
       "candidateBomSha256": "ea9eb3e6b10ae247e6d6fedbecb641daf9277f668a515726fb1150d9fb951c7a",
       "expansionSha256": "76150b2f94ee9000f269dd2a62fd9c9bc138c9a8b5795509518e96755cda98ad",
