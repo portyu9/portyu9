@@ -1708,6 +1708,11 @@ def self_test_recovery_acceptance() -> None:
             # Native Dependabot #1891: signed actions/setup-python v7.1.0.
             "53a504ccb40f839a6643495ee8a240bb8f87f659":
                 "616d9db76781c6e98b577a6f40f7d8ba1a304413",
+            # Reviewed dependency-review governance expansion: exact native
+            # capability admission workflow plus its one-blank-line read
+            # transport repair, independently computed from Git blob bytes.
+            "a99127040e135725c9925bdb02adc1811defad56":
+                "d0be10796d51ef996d03b43b5a2b1d2ea7293a62",
         }
         companion_path = positive_root / companion_relative
         companion_text = companion_path.read_text(encoding="utf-8")
