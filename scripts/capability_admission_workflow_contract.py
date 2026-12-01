@@ -685,8 +685,8 @@ def validate_text(text: str) -> None:
     delegated_release_step_end = text.index("\n      - name:", delegated_release_step_start + 8)
     delegated_release_step = text[delegated_release_step_start:delegated_release_step_end]
     require(
-        delegated_release_step.count("github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python) ;;") == 1,
-        "trusted Capability Admission delegated Dependabot proof allowlist must include only the already authorized setup-python release exactly once",
+        delegated_release_step.count("github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python|actions/dependency-review-action) ;;") == 1,
+        "trusted Capability Admission delegated Dependabot proof allowlist must include only the approved canonical Action repositories exactly once",
     )
     require(
         delegated_release_step.count("python3 scripts/automation_github_repository_read.py") == 1
@@ -755,7 +755,7 @@ def validate_text(text: str) -> None:
         "--out dependabot-changed-paths.txt",
         'for PATH_VALUE in "${SUPPLEMENTAL_PATHS[@]}"; do',
         "python3 scripts/dependabot_controller.py probe",
-        'github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python) ;;',
+        'github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python|actions/dependency-review-action) ;;',
         'git ls-remote --tags "https://github.com/${DEPENDENCY_REPOSITORY}.git"',
         "python3 scripts/dependabot_release.py",
         'python3 scripts/automation_github_repository_read.py "repos/${DEPENDENCY_REPOSITORY}" > dependabot-release-repository.json',
@@ -1595,7 +1595,7 @@ def self_test() -> None:
         'gh api "repos/${TARGET_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${HISTORY_ATTEMPT}"',
         "must use exactly one governed singleton JSON read call site",
     )
-    expect_failure(text, 'github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python) ;;',
+    expect_failure(text, 'github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python|actions/dependency-review-action) ;;',
                    'test -n "$DEPENDENCY_REPOSITORY"', "delegated Dependabot proof")
     expect_failure(
         text,
