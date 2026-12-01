@@ -3241,11 +3241,11 @@ def self_test() -> None:
 
 
 def self_test_profile_quality_setup_python_pin_gate(text: str) -> None:
-    """Only the native bot may propose a forward pin-only setup-python release."""
+    """Only native signed bot releases may change approved Profile Quality Action pins."""
     start = text.index("\n  dependabot_admission:")
     end = text.index("\n  governed_bot_review:", start)
     block = text[start:end]
-    allowed = 'if action not in {"actions/upload-artifact", "actions/download-artifact", "actions/setup-python"}:'
+    allowed = 'if action not in {"actions/upload-artifact", "actions/download-artifact", "actions/setup-python", "actions/dependency-review-action"}:'
     require(block.count(allowed) == 1, "native signed setup-python allowed actions changed")
     guards = (
         'test "$PR_AUTHOR" = "dependabot[bot]"',
@@ -3274,11 +3274,11 @@ def self_test_profile_quality_setup_python_pin_gate(text: str) -> None:
 
 
 def self_test_profile_quality_signed_repository_inventory(text: str) -> None:
-    """Only the four reviewed signed Action repositories may enter release proof."""
+    """Only the reviewed official signed Action repositories may enter release proof."""
     begin = text.index("\n  dependabot_admission:")
     end = text.index("\n  governed_bot_review:", begin)
     block = text[begin:end]
-    signed_case = "github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python) ;;"
+    signed_case = "github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python|actions/dependency-review-action) ;;"
     require(block.count(signed_case) == 1,
             "native signed release repository inventory changed")
     guards = (

@@ -5,14 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
+from action_identity_lock import action_identity
+
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/dependency-review.yml"
 QUALITY = ROOT / ".github/workflows/profile-quality.yml"
 GOVERNANCE = ROOT / ".github/GOVERNANCE.md"
 
 CHECKOUT_SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
-DEPENDENCY_REVIEW_SHA = "a1d282b36b6f3519aa1f3fc636f609c47dddb294"
-DEPENDENCY_REVIEW_RELEASE = "v5.0.0"
+# The canonical lock is changed only by a verified, atomic signed release.
+# Never freeze this security gate on the prior action release's SHA.
+DEPENDENCY_REVIEW_SHA, DEPENDENCY_REVIEW_RELEASE = action_identity("actions/dependency-review-action")
 
 EXPECTED_WORKFLOW = f"""name: Dependency review
 

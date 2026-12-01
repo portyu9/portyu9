@@ -31,6 +31,9 @@ REPOSITORIES = frozenset({
     # Setup Python may be promoted only by exactly the same signed-release,
     # atomic-all-occurrences and trusted-derivative pipeline as artifacts.
     "actions/setup-python",
+    # Dependency review is a first-party security gate. Admit upgrades only via
+    # the same signed-release, atomic pin-only, fail-closed derivation pipeline.
+    "actions/dependency-review-action",
 })
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 LOCK_PATH = ".github/action-lock.json"
@@ -421,6 +424,31 @@ def self_test() -> None:
     python_update = update_lock(json.dumps(python_lock) + "\n", python_proof)
     require(json.loads(python_update)["actions"]["actions/setup-python"] == next_release,
             "exact setup-python release was not admitted as a closed action identity")
+    # Official dependency review is an independently pinned native security
+    # gate, not a wildcard Action. Its release identity must update together
+    # with every tracked workflow occurrence and the canonical lock.
+    review_proof = {
+        **proof,
+        "dependencyRepository": "actions/dependency-review-action",
+        "actions": ["actions/dependency-review-action"],
+    }
+    review_lock = {"version": "github-actions-identity-lock-v2",
+                   "actions": {"actions/dependency-review-action": prior}}
+    review_update = update_lock(json.dumps(review_lock) + "\n", review_proof)
+    require(
+        json.loads(review_update)["actions"]["actions/dependency-review-action"] == next_release,
+        "dependency-review action immutable signed release lock did not update",
+    )
+    for invalid in (
+        {**review_proof, "actions": ["actions/setup-python"]},
+        {**review_proof, "actions": ["actions/dependency-review-action", "actions/checkout"]},
+        {**review_proof, "dependencyRepository": "attacker/dependency-review-action"},
+    ):
+        try:
+            update_lock(json.dumps(review_lock) + "\n", invalid)
+        except ValueError:
+            continue
+        raise ValueError("untrusted or non-atomic dependency-review release admitted")
     python_uses = f'uses: actions/setup-python@{"a"*40} # v7.0.1\n'
     require(update_literal_references(python_uses, prior, next_release, "setup-fixture") ==
             f'uses: actions/setup-python@{"b"*40} # v7.0.2\n',

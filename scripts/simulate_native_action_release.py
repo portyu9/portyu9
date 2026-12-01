@@ -139,7 +139,7 @@ def self_test() -> None:
                 "atomic pin occurrences; no GitHub mutation")
 
 
-    print("Dependabot offline artifact release-to-reconciled-candidate simulation: all 3 trusted Actions PASS")
+    print(f"Dependabot offline artifact release-to-reconciled-candidate simulation: all {len(REPOSITORIES)} governed Actions PASS")
 
 
 if __name__ == "__main__":
