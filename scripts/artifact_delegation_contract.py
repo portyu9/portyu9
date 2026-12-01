@@ -78,9 +78,17 @@ def self_test() -> None:
             derived = reconciler.derive(
                 trusted_root=ROOT, candidate_root=candidate, proof=proof,
             )
-            require(reconciler.LOCK_PATH in derived and
-                    reconciler.BOM_PATH in derived and
-                    reconciler.PRIVILEGED_IDENTITY in derived,
+            required = {reconciler.LOCK_PATH, reconciler.BOM_PATH}
+            # Dependency review is a read-only PR scanner: its two workflow
+            # pins are outside the separately locked privileged-writer source.
+            # Do not fabricate an unrelated authority derivative to satisfy a
+            # historical fixture for upload/download/setup-python releases.
+            if repo == "actions/dependency-review-action":
+                require(reconciler.PRIVILEGED_IDENTITY not in derived,
+                        "dependency-review release unexpectedly modified privileged validator")
+            else:
+                required.add(reconciler.PRIVILEGED_IDENTITY)
+            require(required <= set(derived),
                     "real Action fixture lost required governance derivatives")
             require(reconciler.update_lock(
                 (ROOT / reconciler.LOCK_PATH).read_text(encoding="utf-8"), proof,
@@ -137,4 +145,4 @@ def self_test() -> None:
 
 if __name__ == "__main__":
     self_test()
-    print("Artifact release corpus regression: upload/download full atomic pin diff + derivative closure passed.")
+    print("Artifact release corpus regression: all governed signed Action releases retain atomic pin diff and exact trusted derivative closure.")
