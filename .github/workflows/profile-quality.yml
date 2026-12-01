@@ -824,7 +824,7 @@ jobs:
               old = parse_uses(before, f"base:{number}")
               new = parse_uses(after, f"head:{number}")
               action = old["action"]
-              if action not in {"actions/upload-artifact", "actions/download-artifact", "actions/setup-python"}:
+              if action not in {"actions/upload-artifact", "actions/download-artifact", "actions/setup-python", "actions/dependency-review-action"}:
                   raise ValueError("untrusted candidate changed protected Profile Quality source")
               if (new["action"] != action or old["prefix"] != new["prefix"]
                       or old["comment"] != new["comment"] or old["suffix"] != new["suffix"]):
@@ -898,7 +898,7 @@ jobs:
           CANDIDATE_TAG="$(jq -r .after.tag "$RUNNER_TEMP/dependabot-probe.json")"
           CANDIDATE_SHA="$(jq -r .after.sha "$RUNNER_TEMP/dependabot-probe.json")"
           case "$DEPENDENCY_REPOSITORY" in
-            github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python) ;;
+            github/codeql-action|actions/upload-artifact|actions/download-artifact|actions/setup-python|actions/dependency-review-action) ;;
             *) echo "ERROR: Dependabot PR-native admission rejected unsupported Action repository" >&2; exit 1 ;;
           esac
           [[ "$CANDIDATE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]
