@@ -10,6 +10,7 @@ release through Git plus strict public GitHub REST metadata before accepting the
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 from pathlib import Path
 import re
@@ -299,10 +300,112 @@ def assignments(text: str) -> dict[str, str]:
     return {match.group("name"): match.group("value") for match in STRING_ASSIGNMENT.finditer(text)}
 
 
+
+def validate_dependency_review_dynamic_binding(source: str) -> None:
+    """Accept only a direct lock lookup, never arbitrary computed Action pins."""
+    try:
+        tree = ast.parse(source, filename="validate-dependency-review-contract.py")
+    except SyntaxError as exc:
+        raise ValueError("Dependency Review source has invalid Python syntax") from exc
+    expected_import = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        and node.module == "action_identity_lock"
+        and len(node.names) == 1
+        and node.names[0].name == "action_identity"
+        and node.names[0].asname is None
+    ]
+    require(len(expected_import) == 1,
+            "Dependency Review must import the unaliased canonical action identity lock")
+    import_aliases = [
+        alias
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+        if alias.name == "action_identity" or alias.asname == "action_identity"
+    ]
+    require(len(import_aliases) == 1,
+            "Dependency Review must not substitute its action identity resolver")
+    direct_assignments = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Tuple)
+    ]
+    expected = ast.parse(
+        'DEPENDENCY_REVIEW_SHA, DEPENDENCY_REVIEW_RELEASE = '
+        'action_identity("actions/dependency-review-action")'
+    ).body[0]
+    require(
+        sum(ast.dump(node, include_attributes=False)
+            == ast.dump(expected, include_attributes=False)
+            for node in direct_assignments) == 1,
+        "Dependency Review must bind SHA and release directly to the canonical Action identity lock",
+    )
+    for name in ("DEPENDENCY_REVIEW_SHA", "DEPENDENCY_REVIEW_RELEASE"):
+        writes = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Name)
+            and node.id == name
+            and isinstance(node.ctx, ast.Store)
+        ]
+        require(len(writes) == 1,
+                f"Dependency Review may not override or reassign canonical {name}")
+    require(
+        not any(
+            (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+             and node.name == "action_identity")
+            or (isinstance(node, ast.Name) and node.id == "action_identity"
+                and isinstance(node.ctx, (ast.Store, ast.Del)))
+            for node in ast.walk(tree)
+        ),
+        "Dependency Review action identity resolver must not be shadowed or reassigned",
+    )
+
+
+def self_test_dependency_review_dynamic_binding() -> None:
+    example = (
+        "from action_identity_lock import action_identity\n"
+        'DEPENDENCY_REVIEW_SHA, DEPENDENCY_REVIEW_RELEASE = '
+        'action_identity("actions/dependency-review-action")\n'
+    )
+    validate_dependency_review_dynamic_binding(example)
+    adversarial = {
+        "wrong canonical action": example.replace(
+            "actions/dependency-review-action", "untrusted/dependency-review-action"
+        ),
+        "mutable SHA tag": example.replace(
+            'action_identity("actions/dependency-review-action")',
+            '("v5", "v5.0.1")',
+        ),
+        "missing trusted import": example.replace(
+            "from action_identity_lock import action_identity\n", ""
+        ),
+        "untrusted shadowed import": example.replace(
+            "from action_identity_lock import action_identity",
+            "from attacker import action_identity",
+        ),
+        "reassigned action SHA": example + 'DEPENDENCY_REVIEW_SHA = "0" * 40\n',
+        "reassigned release": example + 'DEPENDENCY_REVIEW_RELEASE = "v0.0.0"\n',
+        "shadowed resolver": example + "def action_identity(x):\n    return x\n",
+        "duplicate binding": example + example.split("\n", 1)[1],
+    }
+    for label, candidate in adversarial.items():
+        try:
+            validate_dependency_review_dynamic_binding(candidate)
+        except ValueError:
+            continue
+        raise ValueError(f"Dependency Review dynamic lock accepted unsafe fixture: {label}")
+
+
 def validate_governance_identity_bindings() -> None:
     general = assignments(GOVERNANCE_VALIDATOR.read_text(encoding="utf-8"))
     codeql = assignments(CODEQL_VALIDATOR.read_text(encoding="utf-8"))
-    dependency = assignments(DEPENDENCY_REVIEW_VALIDATOR.read_text(encoding="utf-8"))
+    dependency_text = DEPENDENCY_REVIEW_VALIDATOR.read_text(encoding="utf-8")
+    dependency = assignments(dependency_text)
 
     general_bindings = {
         "CHECKOUT_SHA": "actions/checkout",
@@ -330,12 +433,12 @@ def validate_governance_identity_bindings() -> None:
             "validate-codeql-contract.py CodeQL release drifted from canonical action lock")
 
     dependency_sha, dependency_tag = action_identity("actions/dependency-review-action")
+    require(SHA40.fullmatch(dependency_sha) is not None
+            and SEMVER_TAG.fullmatch(dependency_tag) is not None,
+            "canonical dependency-review action lock has malformed immutable release identity")
     require(dependency.get("CHECKOUT_SHA") == checkout_sha,
             "validate-dependency-review-contract.py checkout identity drifted from canonical action lock")
-    require(dependency.get("DEPENDENCY_REVIEW_SHA") == dependency_sha,
-            "validate-dependency-review-contract.py Action SHA drifted from canonical action lock")
-    require(dependency.get("DEPENDENCY_REVIEW_RELEASE") == dependency_tag,
-            "validate-dependency-review-contract.py Action release drifted from canonical action lock")
+    validate_dependency_review_dynamic_binding(dependency_text)
 
 
 def validate_quality_contract(text: str) -> None:
@@ -410,6 +513,7 @@ def expect_parse_failure(text: str, expected_fragment: str) -> None:
 
 
 def self_test() -> None:
+    self_test_dependency_review_dynamic_binding()
     action_lock_self_test()
     release_identity_self_test()
     action_provenance_witness_self_test()
