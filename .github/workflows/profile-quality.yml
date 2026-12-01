@@ -67,7 +67,7 @@ jobs:
       - name: Checkout frozen PR 2166 candidate for data-only inspection
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 3bb2f5ca77b19012ed9f913d1609963eb100faed
+          ref: a6a4aa162fdfa5617e2d7ab4302d8a630da78db2
           path: candidate-measure
           persist-credentials: false
 
@@ -75,10 +75,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C trusted-measure rev-parse HEAD)" = "5d690d64fa957e9b36398a6eb640f59e8d6dd50f"
-          test "$(git -C candidate-measure rev-parse HEAD)" = "3bb2f5ca77b19012ed9f913d1609963eb100faed"
-          test "$(git -C candidate-measure rev-parse HEAD^{tree})" = "65fdd4edbb14b9573afc1b39f55949e3aec70fc8"
+          test "$(git -C candidate-measure rev-parse HEAD)" = "a6a4aa162fdfa5617e2d7ab4302d8a630da78db2"
+          test "$(git -C candidate-measure rev-parse HEAD^{tree})" = "5596fda6d9ee2f75ac3c39d9a47e50adb79ce1f8"
           python3 trusted-measure/scripts/workflow_capability_admission.py candidate-measure \
-            --candidate-tree-sha 65fdd4edbb14b9573afc1b39f55949e3aec70fc8 \
+            --candidate-tree-sha 5596fda6d9ee2f75ac3c39d9a47e50adb79ce1f8 \
             --measure
 
       - name: Validate privileged workflow byte identity
