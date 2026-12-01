@@ -19,10 +19,10 @@
     },
     "actions/dependency-review-action": {
       "repositoryId": 476372928,
-      "releaseId": 319722492,
-      "sha": "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
-      "tag": "v5.0.0",
-      "tagRefSha": "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+      "releaseId": 449253947,
+      "sha": "bbc44d14a204704ccc493733616cd1e93a0321ec",
+      "tag": "v5.0.1",
+      "tagRefSha": "bbc44d14a204704ccc493733616cd1e93a0321ec",
       "tagRefType": "commit"
     },
     "actions/download-artifact": {

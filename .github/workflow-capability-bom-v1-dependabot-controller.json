@@ -268,7 +268,7 @@
             {
               "kind": "remote",
               "path": "",
-              "ref": "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+              "ref": "bbc44d14a204704ccc493733616cd1e93a0321ec",
               "repository": "actions/dependency-review-action",
               "step": "Review exact dependency change"
             }
