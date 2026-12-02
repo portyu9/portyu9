@@ -19,8 +19,8 @@ QUALITY = ROOT / ".github/workflows/profile-quality.yml"
 GOVERNANCE = ROOT / ".github/GOVERNANCE.md"
 
 CHECKOUT_SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
-CODEQL_SHA = "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea"
-CODEQL_RELEASE = "v4.39.4"
+CODEQL_SHA = "915412ff23e8b7659517e607487dbeae018f2934"
+CODEQL_RELEASE = "v4.39.5"
 STEP_START = re.compile(r"^      - name: (?P<name>.+?)\s*$")
 EXPECTED_STEP_NAMES = ("Checkout", "Initialize CodeQL", "Analyze")
 
