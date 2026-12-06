@@ -55,6 +55,32 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
+      # Temporary read-only measurement only; NEVER merge this diagnostic PR.
+      # Trusted code is checked out at accepted main; frozen candidate is data.
+      - name: Checkout exact accepted main for independent measurement
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 8e1966c6be1820f704b3b72e948563c5c749890a
+          path: trusted-measure
+          persist-credentials: false
+
+      - name: Checkout frozen PR 2185 candidate for data-only inspection
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 453d488a8a84857fcf099b7c425c2fd5f6ee672f
+          path: candidate-measure
+          persist-credentials: false
+
+      - name: Emit sanitized exact prior authorization tuple
+        run: |
+          set -euo pipefail
+          test "$(git -C trusted-measure rev-parse HEAD)" = "8e1966c6be1820f704b3b72e948563c5c749890a"
+          test "$(git -C candidate-measure rev-parse HEAD)" = "453d488a8a84857fcf099b7c425c2fd5f6ee672f"
+          test "$(git -C candidate-measure rev-parse HEAD^{tree})" = "0c42cf5c64fd2355dbe178c7504bc56d8029b02a"
+          python3 trusted-measure/scripts/workflow_capability_admission.py candidate-measure \
+            --candidate-tree-sha 0c42cf5c64fd2355dbe178c7504bc56d8029b02a \
+            --measure
+
       - name: Validate privileged workflow byte identity
         run: python3 scripts/validate-privileged-workflow-identity.py
 
