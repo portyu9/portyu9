@@ -1355,13 +1355,17 @@ def request_json(
     if authenticated and token:
         headers["Authorization"] = f"Bearer {token}"
     mode = "authenticated" if authenticated and token else "public"
-    reader = opener if opener is not None else urllib.request.build_opener(NoRedirect()).open
-
     for attempt in range(LIVE_READ_ATTEMPTS):
         # Each retry is a fresh, side-effect-free GET to the *same* validated URL.
         request = urllib.request.Request(safe_url, headers=headers, method="GET")
         try:
-            with reader(request, timeout=LIVE_READ_TIMEOUT_SECONDS) as response:
+            if opener is None:
+                response_context = urllib.request.build_opener(NoRedirect()).open(
+                    request, timeout=LIVE_READ_TIMEOUT_SECONDS
+                )
+            else:
+                response_context = opener(request, timeout=LIVE_READ_TIMEOUT_SECONDS)
+            with response_context as response:
                 return json.load(response)
         except urllib.error.HTTPError as exc:
             # Preserve the preexisting explicit public rate-limit visibility exception.
