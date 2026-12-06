@@ -1,6 +1,6 @@
 <br>
 
-<!-- banner-rotation:v8 utc-day=2026-12-02 slot=4 slug=04-lagrange-tides -->
+<!-- banner-rotation:v8 utc-day=2026-12-06 slot=4 slug=04-lagrange-tides -->
 <p align="center">
 <picture>
   <source media="(max-width: 640px)" srcset="assets/profile-banners/approved/04-lagrange-tides-v3-kinetic-top-compact-dark-only.svg">
