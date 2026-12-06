@@ -1420,6 +1420,23 @@ def self_test() -> None:
         "--format", "json",
     ], "witness attestation verification command contract changed")
 
+    # Regression guard: a lifetime-global successful-run query becomes permanently
+    # incomplete when history crosses the API's 100-result page. The reviewed
+    # window must cover the six-hour lease with bounded producer queue slack.
+    profile_quality = (ROOT / ".github/workflows/profile-quality.yml").read_text(encoding="utf-8")
+    require(
+        'CREATED_SINCE="$(date -u -d "@$(( NOW - 28800 ))" +%Y-%m-%dT%H:%M:%SZ)"'
+        in profile_quality
+        and "status=success&created=%3E%3D${CREATED_SINCE}&per_page=100"
+        in profile_quality,
+        "Action provenance witness discovery lost the bounded fresh-run query",
+    )
+    require(
+        "status=success&per_page=100\" > action-provenance-witness-runs.json"
+        not in profile_quality,
+        "Action provenance witness discovery regressed to unbounded history",
+    )
+
     _expect_failure(
         lambda: select_fresh_witness_run(
             {"total_count": 3, "workflow_runs": [older, run]},
