@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "governed-workflow-byte-identity-v161"
 EXPECTED = {
     ".github/workflows/bot-pr-user-approval.yml": "a3b632df7293886f606af9775bfb6323b43bbed2",
-    ".github/workflows/profile-quality.yml": "e81337f47f99f879927c54723701956dd26286c3",
+    ".github/workflows/profile-quality.yml": "3e6170f8fcec67059d0c92ac8cfa00507f88a179",
     ".github/workflows/profile-stats.yml": "eb9af8f63d4db7b35306ebf3c38f5004e7e1c0a8",
     ".github/workflows/spotlight-link-sync.yml": "4eed6be49844ca7c3019c3762841039132342a19",
 }

@@ -2744,7 +2744,7 @@ def self_test(policy: dict[str, Any], texts: dict[str, str]) -> None:
     )
 
     for endpoint, label in (
-        ("actions/workflows/action-provenance-witness.yml/runs?branch=main&status=success&per_page=100", "Action provenance witness"),
+        ("actions/workflows/action-provenance-witness.yml/runs?branch=main&status=success&created=%3E%3D${CREATED_SINCE}&per_page=100", "Action provenance witness"),
         ("actions/workflows/profile-generator-compatibility-witness.yml/runs?branch=main&status=success&per_page=100", "Profile generator compatibility witness"),
     ):
         consumer_transport_drift = dict(texts)

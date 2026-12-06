@@ -454,7 +454,8 @@ def validate_quality_contract(text: str) -> None:
     ) == 2, "Profile Quality witness consumers read authority changed")
     for phrase in (
         "Discover exact fresh signed Action provenance witness",
-        'python3 scripts/automation_github_read.py "repos/${GITHUB_REPOSITORY}/actions/workflows/action-provenance-witness.yml/runs?branch=main&status=success&per_page=100"',
+        'CREATED_SINCE="$(date -u -d "@$(( NOW - 28800 ))" +%Y-%m-%dT%H:%M:%SZ)"',
+        'python3 scripts/automation_github_read.py "repos/${GITHUB_REPOSITORY}/actions/workflows/action-provenance-witness.yml/runs?branch=main&status=success&created=%3E%3D${CREATED_SINCE}&per_page=100"',
         'python3 scripts/automation_github_read.py "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}"',
         'python3 scripts/automation_github_read.py "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?per_page=100"',
         "python3 scripts/action_provenance_witness.py select-run",

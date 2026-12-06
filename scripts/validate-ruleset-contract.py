@@ -9,12 +9,14 @@ workflow identity to match the checked-in target.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import shutil
 import tempfile
 from pathlib import Path
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -1306,7 +1308,43 @@ def is_proven_public_rate_limit(exc: urllib.error.HTTPError) -> bool:
     return exc.code == 403 and remaining == "0"
 
 
-def request_json(url: str, *, authenticated: bool = True) -> Any:
+LIVE_READ_ATTEMPTS = 4
+LIVE_READ_TIMEOUT_SECONDS = 15
+LIVE_READ_BACKOFF_SECONDS = (1.0, 2.0, 4.0)
+LIVE_READ_MAX_RETRY_AFTER_SECONDS = 5.0
+LIVE_READ_RETRYABLE_HTTP_STATUS = frozenset({408, 429, 500, 502, 503, 504})
+
+
+def retryable_live_read_error(exc: urllib.error.HTTPError) -> bool:
+    """Retry only transient read failures and an explicitly throttled HTTP 403."""
+    if exc.code in LIVE_READ_RETRYABLE_HTTP_STATUS:
+        return True
+    headers = exc.headers or {}
+    return exc.code == 403 and (
+        headers.get("X-RateLimit-Remaining") == "0" or bool(headers.get("Retry-After"))
+    )
+
+
+def live_read_backoff(exc: BaseException, failure_index: int) -> float:
+    default = LIVE_READ_BACKOFF_SECONDS[
+        min(failure_index, len(LIVE_READ_BACKOFF_SECONDS) - 1)
+    ]
+    if not isinstance(exc, urllib.error.HTTPError) or not exc.headers:
+        return default
+    raw = str(exc.headers.get("Retry-After") or "").strip()
+    if raw.isascii() and raw.isdigit():
+        return min(float(raw), LIVE_READ_MAX_RETRY_AFTER_SECONDS)
+    return default
+
+
+def request_json(
+    url: str,
+    *,
+    authenticated: bool = True,
+    opener: Callable[..., Any] | None = None,
+    sleeper: Callable[[float], None] = time.sleep,
+) -> Any:
+    """Read the exact allowlisted ruleset URL with bounded, fail-closed retries."""
     safe_url = validate_api_url(url)
     headers = {
         "Accept": "application/vnd.github+json",
@@ -1316,21 +1354,58 @@ def request_json(url: str, *, authenticated: bool = True) -> Any:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     if authenticated and token:
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(safe_url, headers=headers)
-    opener = urllib.request.build_opener(NoRedirect())
-    try:
-        with opener.open(request, timeout=15) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as exc:
-        mode = "authenticated" if authenticated and token else "public"
-        if not authenticated and is_proven_public_rate_limit(exc):
-            raise PublicRateLimitError(
-                "GitHub public ruleset API rate limit exhausted; supplemental bypass_actors view is temporarily unobservable"
+    mode = "authenticated" if authenticated and token else "public"
+    for attempt in range(LIVE_READ_ATTEMPTS):
+        # Each retry is a fresh, side-effect-free GET to the *same* validated URL.
+        request = urllib.request.Request(safe_url, headers=headers, method="GET")
+        try:
+            if opener is None:
+                response_context = urllib.request.build_opener(NoRedirect()).open(
+                    request, timeout=LIVE_READ_TIMEOUT_SECONDS
+                )
+            else:
+                response_context = opener(request, timeout=LIVE_READ_TIMEOUT_SECONDS)
+            with response_context as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            # Preserve the preexisting explicit public rate-limit visibility exception.
+            # No other public/API failure may be interpreted as an empty ruleset.
+            if not authenticated and is_proven_public_rate_limit(exc):
+                raise PublicRateLimitError(
+                    "GitHub public ruleset API rate limit exhausted; "
+                    "supplemental bypass_actors view is temporarily unobservable"
+                ) from exc
+            if attempt + 1 == LIVE_READ_ATTEMPTS or not retryable_live_read_error(exc):
+                raise ValueError(
+                    f"could not read GitHub ruleset API ({mode} view) "
+                    f"after {attempt + 1} attempt(s): {exc}"
+                ) from exc
+            delay = live_read_backoff(exc, attempt)
+            print(
+                f"RETRY: read-only GitHub ruleset GET transient HTTP {exc.code}; "
+                f"attempt {attempt + 1}/{LIVE_READ_ATTEMPTS}, sleeping {delay:g}s",
+                file=sys.stderr,
+            )
+            sleeper(delay)
+        except (urllib.error.URLError, TimeoutError, ConnectionResetError) as exc:
+            if attempt + 1 == LIVE_READ_ATTEMPTS:
+                raise ValueError(
+                    f"could not read GitHub ruleset API ({mode} view) "
+                    f"after {LIVE_READ_ATTEMPTS} transport attempts: {exc}"
+                ) from exc
+            delay = live_read_backoff(exc, attempt)
+            print(
+                f"RETRY: read-only GitHub ruleset GET transport error; "
+                f"attempt {attempt + 1}/{LIVE_READ_ATTEMPTS}, sleeping {delay:g}s",
+                file=sys.stderr,
+            )
+            sleeper(delay)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            # A malformed HTTP-200 payload is not transient evidence of correctness.
+            raise ValueError(
+                f"could not read GitHub ruleset API ({mode} view): malformed JSON"
             ) from exc
-        raise ValueError(f"could not read GitHub ruleset API ({mode} view): {exc}") from exc
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        mode = "authenticated" if authenticated and token else "public"
-        raise ValueError(f"could not read GitHub ruleset API ({mode} view): {exc}") from exc
+    raise ValueError("unreachable ruleset read retry state")
 
 
 def ruleset_collection_map(collection: Any) -> dict[str, dict[str, Any]]:
@@ -2191,6 +2266,95 @@ def self_test(payload: dict[str, Any]) -> None:
         (API + "/0123", "positive integer"),
     ):
         expect_unsafe_url(url, expected)
+
+    # Keep the exact production URL/origin and HTTP method unchanged across retry.
+    # Prove 502/503 recovery, bounded exhaustion, and no authentication bypass.
+    observed_urls: list[str] = []
+    delays: list[float] = []
+    flaky_responses: list[Any] = [
+        urllib.error.HTTPError(API, 502, "Bad Gateway", {}, None),
+        urllib.error.HTTPError(API, 503, "Service Unavailable", {}, None),
+        b"[]",
+    ]
+
+    def flaky_reader(request: urllib.request.Request, *, timeout: int) -> Any:
+        require(request.full_url == API and request.get_method() == "GET",
+                "ruleset transient retry changed the validated URL or method")
+        require(timeout == LIVE_READ_TIMEOUT_SECONDS,
+                "ruleset transient retry changed the timeout")
+        require(request.get_header("Authorization") is None,
+                "supplemental public ruleset retry gained authorization")
+        observed_urls.append(request.full_url)
+        response = flaky_responses.pop(0)
+        if isinstance(response, BaseException):
+            raise response
+        return io.BytesIO(response)
+
+    require(
+        request_json(API, authenticated=False, opener=flaky_reader, sleeper=delays.append) == [],
+        "ruleset 502/503 retry did not recover the original JSON response",
+    )
+    require(observed_urls == [API, API, API] and delays == [1.0, 2.0],
+            "ruleset retry did not retain exact-URL bounded exponential backoff")
+
+    retry_calls: list[str] = []
+    exhausted_delays: list[float] = []
+
+    def exhausted_reader(request: urllib.request.Request, *, timeout: int) -> Any:
+        retry_calls.append(request.full_url)
+        raise urllib.error.HTTPError(API, 502, "Bad Gateway", {}, None)
+
+    try:
+        request_json(API, authenticated=False, opener=exhausted_reader,
+                     sleeper=exhausted_delays.append)
+    except ValueError as exc:
+        require("after 4 attempt(s)" in str(exc),
+                "exhausted ruleset 502 retry did not fail closed")
+    else:
+        raise ValueError("exhausted ruleset API 502 was accepted")
+    require(retry_calls == [API] * LIVE_READ_ATTEMPTS
+            and exhausted_delays == [1.0, 2.0, 4.0],
+            "ruleset 502 exhaustion exceeded the reviewed bounded retry budget")
+
+    terminal_calls: list[str] = []
+    def forbidden_reader(request: urllib.request.Request, *, timeout: int) -> Any:
+        terminal_calls.append(request.full_url)
+        raise urllib.error.HTTPError(API, 403, "Forbidden",
+                                     {"X-RateLimit-Remaining": "100"}, None)
+    try:
+        request_json(API, authenticated=False, opener=forbidden_reader,
+                     sleeper=lambda _: (_ for _ in ()).throw(ValueError("unexpected retry")))
+    except ValueError as exc:
+        require("after 1 attempt(s)" in str(exc),
+                "ordinary HTTP 403 must not be retried or accepted")
+    else:
+        raise ValueError("ordinary HTTP 403 was accepted")
+    require(terminal_calls == [API], "ordinary ruleset HTTP 403 retried")
+
+    rate_limit_calls: list[str] = []
+    def limited_reader(request: urllib.request.Request, *, timeout: int) -> Any:
+        rate_limit_calls.append(request.full_url)
+        raise urllib.error.HTTPError(API, 403, "rate limited",
+                                     {"X-RateLimit-Remaining": "0"}, None)
+    try:
+        request_json(API, authenticated=False, opener=limited_reader,
+                     sleeper=lambda _: (_ for _ in ()).throw(ValueError("unexpected retry")))
+    except PublicRateLimitError:
+        pass
+    else:
+        raise ValueError("public rate-limit omission contract changed")
+    require(rate_limit_calls == [API],
+            "public rate-limit supplemental exception must remain immediate")
+
+    def malformed_reader(request: urllib.request.Request, *, timeout: int) -> Any:
+        return io.BytesIO(b'{"invalid":')
+    try:
+        request_json(API, authenticated=False, opener=malformed_reader,
+                     sleeper=lambda _: (_ for _ in ()).throw(ValueError("unexpected retry")))
+    except ValueError as exc:
+        require("malformed JSON" in str(exc), "ruleset malformed JSON failure changed")
+    else:
+        raise ValueError("malformed ruleset API JSON was accepted")
 
     limited = urllib.error.HTTPError(
         API,
