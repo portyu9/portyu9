@@ -292,7 +292,7 @@
       "candidateBomSha256": "a452347ab1bc7da0a0fbcb21c6506f2d0495afd84e225b5e59373ff6b1ca3ac2",
       "expansionSha256": "8a5ff0d1efbc3a3bb405dc26d270c93967afc18a63734fc00899c17d2f40ac73",
       "id": "cap-ci-ruleset-witness-transient-closure-v1",
-      "rationale": "Prior-authorize frozen CI resilience PR #2185, commit 453d488a8a84857fcf099b7c425c2fd5f6ee672f/tree 0c42cf5c64fd2355dbe178c7504bc56d8029b02a, read-only measured in closed #2186: one exact trusted-source expansion, zero semantic workflow changes/reductions; protected TCB SHA256 708bff8f9d4e97e98c6dd7a6172e8e78d1486a464d4c9a173c1eaab952549312. Align governed retry-policy witness fixture with the new eight-hour bounded discovery window and preserve fail-closed GitHub Ruleset 502 retries. No new permissions, secrets, OIDC, workflow mutations, check relaxation, owner-approval, ruleset or merge bypass."
+      "rationale": "Prior authorize frozen #2185 protected TCB, independently measured in closed #2186: exact tree 0c42cf5c64fd2355dbe178c7504bc56d8029b02a; TCB SHA256 708bff8f9d4e97e98c6dd7a6172e8e78d1486a464d4c9a173c1eaab952549312. One trusted-source expansion, zero workflow changes or reductions. Align witness discovery retry-policy test with bounded fresh runs; preserve fail-closed ruleset 502 recovery. No new permissions, secrets, OIDC, mutations, check bypass, approval, or merge authority."
     },
     {
       "baseBomSha256": "873fa413b3e1c10413861441c69c7bdd1d35e0617c880587fb7bee3eaddcb01d",
