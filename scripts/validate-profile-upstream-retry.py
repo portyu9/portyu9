@@ -390,8 +390,8 @@ def self_test(text: str) -> None:
         ("lease extension", "NOW - 21600", "NOW - 43200"),
         ("future window", "NOW - 21600", "NOW + 21600"),
         ("missing time constraint",
-         "branch=main&status=success&created=%3E%3D${CREATED_SINCE}&per_page=100",
-         "branch=main&status=success&per_page=100"),
+         "profile-generator-compatibility-witness.yml/runs?branch=main&status=success&created=%3E%3D${CREATED_SINCE}&per_page=100",
+         "profile-generator-compatibility-witness.yml/runs?branch=main&status=success&per_page=100"),
     ):
         changed = text.replace(needle, replacement, 1)
         require(changed != text, f"witness creation-window negative control did not mutate {forbidden}")
