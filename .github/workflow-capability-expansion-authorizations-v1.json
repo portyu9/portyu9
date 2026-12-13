@@ -1954,6 +1954,13 @@
       "rationale": "Authorize frozen #1581 measured by closed #1582: replace rotating Spotlight workflow-status badges with stable main ci-gate/security-gate Check Runs badges while preserving direct workflow links. Semantic Workflow Capability is unchanged; one protected renderer source expands, zero reductions. Adds no workflow, trigger, permission, mutation, secret/OIDC, required-check reduction, generated evidence, merge/ruleset/direct-main authority, candidate execution, or bypass."
     },
     {
+      "baseBomSha256": "a452347ab1bc7da0a0fbcb21c6506f2d0495afd84e225b5e59373ff6b1ca3ac2",
+      "candidateBomSha256": "a452347ab1bc7da0a0fbcb21c6506f2d0495afd84e225b5e59373ff6b1ca3ac2",
+      "expansionSha256": "83e7346b7fc5bdcf207bb4ec1afd27d27c3eca6927e4fa32f470a5f720acfcf1",
+      "id": "cap-spotlight-dated-exact-main-static-badges-v1",
+      "rationale": "Prior-authorize frozen #2211 tree 768a4ee1b6016e756515016f3cddea135f1b577d, measured by closed diagnostic #2212: one protected Spotlight source expansion, zero reductions, candidate TCB SHA256 6d3a3060e6a5e1185018284e6c0abb7dc0dcfee04c39162caec072d6066b9b31. Replace false-red native workflow badges with dated static exact-main Ledger evidence. No trigger, permission, secret, GitHub API status-provider, mutation, protected-check reduction, main write, ruleset/merge authority or bypass."
+    },
+    {
       "baseBomSha256": "409277a37943941126d3b9ec709080f17bba3a4b930051cdb71bc811fe9f8e9c",
       "candidateBomSha256": "409277a37943941126d3b9ec709080f17bba3a4b930051cdb71bc811fe9f8e9c",
       "expansionSha256": "39c877e6cafa9e75edf2e229664c1e67d10abad79e5ab5aa160b73ecf7ebd8b3",
