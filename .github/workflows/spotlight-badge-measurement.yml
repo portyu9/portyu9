@@ -1,0 +1,42 @@
+name: Read-only Spotlight badge capability measurement
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/spotlight-badge-measurement.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: measure-frozen-badge-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch accepted trusted measurement evaluator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: b0549f0448d3afcde35d809b8514307ceab5b401
+          path: trusted
+          persist-credentials: false
+      - name: Fetch exact frozen candidate as inert data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 4ae7a04c0bc364c111ed353b30f8550e707afff7
+          path: candidate
+          persist-credentials: false
+      - name: Set up pinned Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+      - name: Measure exact candidate against accepted baseline without mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C trusted rev-parse HEAD)" = b0549f0448d3afcde35d809b8514307ceab5b401
+          test "$(git -C candidate rev-parse HEAD)" = 4ae7a04c0bc364c111ed353b30f8550e707afff7
+          tree_sha="$(git -C candidate rev-parse 'HEAD^{tree}')"
+          echo "Candidate tree: $tree_sha"
+          python3 trusted/scripts/workflow_capability_admission.py candidate \
+            --candidate-tree-sha "$tree_sha" --measure
