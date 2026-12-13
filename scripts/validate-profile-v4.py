@@ -164,11 +164,11 @@ def flagship_native_badge_references(readme: str) -> set[str]:
 
 
 def spotlight_native_badge_references(readme: str) -> set[str]:
-    """Approve only six GitHub-owned badges tied to the three active Spotlight cards.
+    """Approve only six date-bound, static status badges paired to active workflows.
 
-    The allowlist is derived from the already selected card repositories, not
-    a second hardcoded catalog. A badge must remain in its exact workflow link
-    and named slot; a visually plausible off-host SVG remains forbidden.
+    The URL may not fetch GitHub status through a third-party API: only a
+    static result/date/color projection is allowed, and the provider status
+    cannot silently reinterpret cancellation as failure.
     """
     start = "<!-- spotlight-direct-links:start -->"
     end = "<!-- spotlight-direct-links:end -->"
@@ -185,14 +185,30 @@ def spotlight_native_badge_references(readme: str) -> set[str]:
     for slot, repository in enumerate(repositories, start=1):
         for workflow, label in (("ci", "CI"), ("security", "security")):
             target = f"https://github.com/{repository}/actions/workflows/{workflow}.yml"
-            image = target + "/badge.svg?branch=main"
-            markup = (f'<a href="{target}"><img alt="Spotlight slot {slot} {label}" '
-                      f'height="24" src="{image}"></a>')
-            require(block.count(markup) == 1,
-                    f"Spotlight slot {slot} {workflow} must use its own GitHub workflow badge")
+            prefix = f'<a href="{target}"><img alt="Spotlight slot {slot} {label} '
+            pattern = re.compile(
+                re.escape(prefix)
+                + r'(passing|failing|unverified) at (\d{4}-\d{2}-\d{2}) UTC" height="24" src="([^"]+)"></a>'
+            )
+            matches = pattern.findall(block)
+            require(len(matches) == 1,
+                    f"Spotlight slot {slot} {workflow} must have one dated result badge")
+            state, day, image = matches[0]
+            try:
+                require(__import__("datetime").date.fromisoformat(day).isoformat() == day,
+                        f"Spotlight slot {slot} {workflow}: invalid evidence date")
+            except ValueError as exc:
+                raise ValueError(f"Spotlight slot {slot} {workflow}: invalid evidence date") from exc
+            color = {"passing": "2ea043", "failing": "da3633", "unverified": "6e7781"}[state]
+            expected = (f"https://img.shields.io/badge/{workflow}%20%28"
+                        f"{day.replace('-', '--')}%29-{state}-{color}.svg?style=flat-square")
+            require(image == expected,
+                    f"Spotlight slot {slot} {workflow}: result/date/color changed")
             approved.add(image.split("?", 1)[0])
-    require(len(approved) == 6 and block.count("/badge.svg?branch=main") == 6,
-            "Spotlight native status badge inventory changed")
+    require(len(approved) == 6 and block.count("img.shields.io/badge/") == 6,
+            "Spotlight static snapshot badge inventory changed")
+    require("img.shields.io/github/" not in block,
+            "Spotlight status badges cannot depend on third-party GitHub API tokens")
     return approved
 
 
