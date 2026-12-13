@@ -206,7 +206,9 @@ def spotlight_native_badge_references(readme: str) -> set[str]:
             require(image == expected,
                     f"Spotlight slot {slot} {workflow}: result/date/color changed")
             approved.add(image.split("?", 1)[0])
-    require(len(approved) == 6 and block.count("img.shields.io/badge/") == 6,
+    # Different repositories may legitimately share the same status and date;
+    # six independently bound slots must not be counted as six unique image URLs.
+    require(block.count("img.shields.io/badge/") == 6 and bool(approved),
             "Spotlight static snapshot badge inventory changed")
     require("img.shields.io/github/" not in block,
             "Spotlight status badges cannot depend on third-party GitHub API tokens")
