@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+from datetime import date
 import importlib.util
 import re
 import sys
@@ -195,7 +196,7 @@ def spotlight_native_badge_references(readme: str) -> set[str]:
                     f"Spotlight slot {slot} {workflow} must have one dated result badge")
             state, day, image = matches[0]
             try:
-                require(__import__("datetime").date.fromisoformat(day).isoformat() == day,
+                require(date.fromisoformat(day).isoformat() == day,
                         f"Spotlight slot {slot} {workflow}: invalid evidence date")
             except ValueError as exc:
                 raise ValueError(f"Spotlight slot {slot} {workflow}: invalid evidence date") from exc
