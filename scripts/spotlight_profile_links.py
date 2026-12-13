@@ -171,6 +171,35 @@ def publication_high_water(readme: str) -> tuple[int, str, str] | None:
     return int(match.group(1)), match.group(2), match.group(3)
 
 
+def evidence_badge(workflow_label: str, signal: dict[str, Any], slot: int) -> tuple[str, str]:
+    """Create an execution-dated static status badge from validated exact-main evidence.
+
+    This static Shields path has no GitHub API requests or shared token pool. Cancelled
+    and incomplete runs remain neutral; only actual failures get a failing badge.
+    The visible timestamp prevents an old success from claiming real-time health.
+    """
+    completed = signal.get("completed_at_utc")
+    require(isinstance(completed, str) and
+            re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", completed) is not None,
+            f"slot {slot} {workflow_label}: exact completion timestamp required")
+    execution_day = completed[:10]
+    require(datetime.fromisoformat(completed.replace("Z", "+00:00")).date().isoformat() == execution_day,
+            f"slot {slot} {workflow_label}: invalid completion date")
+    result = signal.get("result")
+    require(isinstance(result, str) and result, f"slot {slot} {workflow_label}: result missing")
+    if result == "PASSING":
+        status, color = "passing", "2ea043"
+    elif result == "FAILING":
+        status, color = "failing", "da3633"
+    else:
+        status, color = "unverified", "6e7781"
+    date_part = execution_day.replace("-", "--")
+    badge_url = (f"https://img.shields.io/badge/{workflow_label.lower()}%20%28{date_part}%29-"
+                 f"{status}-{color}.svg?style=flat-square")
+    alt = f"Spotlight slot {slot} {workflow_label} {status} at {execution_day} UTC"
+    return badge_url, alt
+
+
 def render_block(
     manifest: dict[str, Any],
     generated_sha: str,
@@ -196,17 +225,15 @@ def render_block(
         security_workflow = str(signals["SECURITY"]["workflow"])
         ci_url = f"{repo_url}/actions/workflows/{ci_workflow}"
         security_url = f"{repo_url}/actions/workflows/{security_workflow}"
-        # GitHub-hosted badges reflect actual main-branch workflow conclusions.
-        # Avoid Shields' shared GitHub API token pool. The Ledger remains the
-        # authority for exact CI/security gate evidence and its freshness.
-        ci_badge = f"{ci_url}/badge.svg?branch=main"
-        security_badge = f"{security_url}/badge.svg?branch=main"
+        # Dated exact-subject evidence, not the GitHub workflow-badge cache.
+        ci_badge, ci_alt = evidence_badge("CI", signals["CI"], slot)
+        security_badge, security_alt = evidence_badge("security", signals["SECURITY"], slot)
         dark = f"https://raw.githubusercontent.com/{PROFILE_REPOSITORY}/{generated_sha}/engineering-spotlight/spotlight-{slot}-dark.svg"
         light = f"https://raw.githubusercontent.com/{PROFILE_REPOSITORY}/{generated_sha}/engineering-spotlight/spotlight-{slot}-light.svg"
         lines.extend([
             '<p align="center">',
             f'<a href="{repo_url}"><picture><source media="(prefers-color-scheme: dark)" srcset="{dark}"><img alt="Daily engineering Evidence Spotlight slot {slot}" src="{light}" width="620"></picture></a><br>',
-            f'<a href="{ci_url}"><img alt="Spotlight slot {slot} CI" height="24" src="{ci_badge}"></a>&nbsp;<a href="{security_url}"><img alt="Spotlight slot {slot} security" height="24" src="{security_badge}"></a>',
+            f'<a href="{ci_url}"><img alt="{ci_alt}" height="24" src="{ci_badge}"></a>&nbsp;<a href="{security_url}"><img alt="{security_alt}" height="24" src="{security_badge}"></a>',
             '</p>',
             '',
         ])
@@ -293,10 +320,12 @@ def fixture_manifest() -> dict[str, Any]:
             "signals": [
                 {"label": "CI", "workflow": "ci.yml", "run_id": 1000 + slot,
                  "run_url": f"https://github.com/{repo}/actions/runs/{1000 + slot}",
-                 "binding": "CURRENT_SUBJECT", "freshness": "SAME_DAY"},
+                 "binding": "CURRENT_SUBJECT", "freshness": "SAME_DAY",
+                 "result": "PASSING", "completed_at_utc": "2026-09-06T12:00:00Z"},
                 {"label": "SECURITY", "workflow": "security.yml", "run_id": 2000 + slot,
                  "run_url": f"https://github.com/{repo}/actions/runs/{2000 + slot}",
-                 "binding": "CURRENT_SUBJECT", "freshness": "AGED"},
+                 "binding": "CURRENT_SUBJECT", "freshness": "AGED",
+                 "result": "FAILING", "completed_at_utc": "2026-09-05T13:00:00Z"},
             ],
         })
     return {
@@ -324,15 +353,19 @@ def self_test() -> None:
     require("issues/122" not in proposed, "self-test retained the obsolete issue navigator")
     require("https://github.com/portyu9/qa-automation-fixture-2/actions/workflows/security.yml" in proposed,
             "self-test lost direct workflow navigation")
-    require("https://github.com/portyu9/qa-automation-fixture-1/actions/workflows/ci.yml/badge.svg?branch=main" in proposed,
-            "self-test lost GitHub-hosted main CI workflow status")
-    require("https://github.com/portyu9/qa-automation-fixture-1/actions/workflows/security.yml/badge.svg?branch=main" in proposed,
-            "self-test lost GitHub-hosted main SECURITY workflow status")
+    require("https://img.shields.io/badge/ci%20%282026--09--06%29-passing-2ea043.svg?style=flat-square" in proposed,
+            "self-test lost passing exact-current-main snapshot")
+    require("https://img.shields.io/badge/security%20%282026--09--05%29-failing-da3633.svg?style=flat-square" in proposed,
+            "self-test lost genuine failing snapshot")
     require("img.shields.io/github/check-runs/" not in proposed and
             "img.shields.io/github/actions/workflow/status/" not in proposed,
-            "self-test retained a token-pool-dependent third-party status badge")
-    require(proposed.count("/badge.svg?branch=main") == 2 * SLOT_COUNT,
-            "self-test lost one or more live GitHub-hosted workflow badges")
+            "self-test retained a third-party GitHub API status endpoint")
+    require(proposed.count("img.shields.io/badge/") == 2 * SLOT_COUNT,
+            "self-test lost one or more dated static badges")
+    require(evidence_badge("CI", {"result": "CANCELLED",
+        "completed_at_utc": "2026-09-06T12:00:00Z"}, 1)[0].endswith(
+        "-unverified-6e7781.svg?style=flat-square"),
+        "cancelled run must remain unverified rather than failing")
     require("/" + "a" * 40 + "/engineering-spotlight/spotlight-3-dark.svg" in proposed,
             "self-test did not pin the visual snapshot to one generated commit")
     require(
@@ -381,7 +414,7 @@ def self_test() -> None:
     )
     require(advanced_plan["changed"] is True and "sequence=8" in advanced,
             "publication high-water self-test rejected a monotonic advance")
-    print(f"Spotlight profile link self-test passed: {VERSION} · direct workflow targets · GitHub-hosted main workflow status · immutable visual snapshot")
+    print(f"Spotlight profile link self-test passed: {VERSION} · direct workflow targets · dated exact-main evidence snapshots · immutable visual snapshot")
 
 
 def parse_args() -> argparse.Namespace:
