@@ -1,15 +1,16 @@
 {
-  "as_of_date_utc": "2026-12-15",
+  "as_of_date_utc": "2026-12-16",
   "binding_summary": {
     "CURRENT_SUBJECT": 27
   },
   "classification_policy": "four permanent profile systems plus nine rotating Spotlight systems",
-  "evidence_digest": "sha256:cdb9a358109190ade637f322d2d25b8f0897742e28cbaf90480f85d1a349f83f",
-  "evidence_id": "PL2-CDB9A358109190AD",
+  "evidence_digest": "sha256:807583a6b7a447020c17173cff80c06242302b74afda06410753e97bff9870c8",
+  "evidence_id": "PL2-807583A6B7A44702",
   "evidence_semantics": "execution-result-subject-binding-freshness-v1",
   "freshness_basis": "UTC whole-day age from workflow evidence timestamp",
   "freshness_summary": {
-    "AGED": 27
+    "AGED": 25,
+    "SAME_DAY": 2
   },
   "kind": "portfolio-evidence-ledger",
   "owner": "portyu9",
@@ -37,43 +38,43 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/ai-qa-automation",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:40:25Z",
-          "freshness": "AGED",
-          "head_sha": "8e71ccd677461ad236d9544bf7d47e047544a5ec",
+          "completed_at_utc": "2026-12-16T08:48:36Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "6d26135cec8eb60639a3cf0b8e4915dde820ea96",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 49310798012,
-          "run_number": 1403,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/49310798012",
+          "run_id": 49756206259,
+          "run_number": 1407,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/49756206259",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:40:25Z",
-          "freshness": "AGED",
-          "head_sha": "8e71ccd677461ad236d9544bf7d47e047544a5ec",
+          "completed_at_utc": "2026-12-16T08:48:36Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "6d26135cec8eb60639a3cf0b8e4915dde820ea96",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 49310798012,
-          "run_number": 1403,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/49310798012",
+          "run_id": 49756206259,
+          "run_number": 1407,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/49756206259",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "8e71ccd677461ad236d9544bf7d47e047544a5ec",
+      "subject_revision": "6d26135cec8eb60639a3cf0b8e4915dde820ea96",
       "title": "AI QA CONTROL PLANE"
     },
     {
@@ -95,11 +96,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 6,
+      "evidence_max_age_days": 7,
       "repository": "portyu9/qa-automation-ai-agent-evals",
       "signals": [
         {
-          "age_days": 6,
+          "age_days": 7,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-09T14:17:20Z",
           "freshness": "AGED",
@@ -115,7 +116,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 6,
+          "age_days": 7,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-09T14:17:20Z",
           "freshness": "AGED",
@@ -131,7 +132,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 6,
+          "age_days": 7,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-09T14:11:42Z",
           "freshness": "AGED",
@@ -164,11 +165,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 2,
       "repository": "portyu9/qa-automation-graphql",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T17:39:36Z",
           "freshness": "AGED",
@@ -184,7 +185,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T17:40:51Z",
           "freshness": "AGED",
@@ -223,37 +224,37 @@
         {
           "age_days": 1,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:32:18Z",
+          "completed_at_utc": "2026-12-15T14:09:37Z",
           "freshness": "AGED",
-          "head_sha": "ad6b8b0844041fdd2ac73dd1caa82f2f4d8ec70b",
+          "head_sha": "ce18a3b03318408f42f15008a981f0c78d3b354b",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 49309712061,
-          "run_number": 586,
-          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/49309712061",
+          "run_id": 49559013122,
+          "run_number": 593,
+          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/49559013122",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
           "age_days": 1,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:32:55Z",
+          "completed_at_utc": "2026-12-15T14:10:11Z",
           "freshness": "AGED",
-          "head_sha": "ad6b8b0844041fdd2ac73dd1caa82f2f4d8ec70b",
+          "head_sha": "ce18a3b03318408f42f15008a981f0c78d3b354b",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 49309717644,
-          "run_number": 474,
-          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/49309717644",
+          "run_id": 49559017172,
+          "run_number": 478,
+          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/49559017172",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "ad6b8b0844041fdd2ac73dd1caa82f2f4d8ec70b",
+      "subject_revision": "ce18a3b03318408f42f15008a981f0c78d3b354b",
       "title": "VISUAL + ACCESSIBILITY QE"
     },
     {
@@ -270,11 +271,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 2,
       "repository": "portyu9/qa-automation-dotnet-selenium",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:18:50Z",
           "freshness": "AGED",
@@ -290,7 +291,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:21:37Z",
           "freshness": "AGED",
@@ -323,11 +324,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 2,
       "repository": "portyu9/qa-automation-api-postman-newman",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:22:52Z",
           "freshness": "AGED",
@@ -343,7 +344,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:24:52Z",
           "freshness": "AGED",
@@ -376,11 +377,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 2,
       "repository": "portyu9/qa-automation-mobile-appium",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T22:38:58Z",
           "freshness": "AGED",
@@ -396,7 +397,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T22:40:15Z",
           "freshness": "AGED",
@@ -429,11 +430,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 2,
       "repository": "portyu9/qa-automation-ui-cypress",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:22:13Z",
           "freshness": "AGED",
@@ -449,7 +450,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:22:56Z",
           "freshness": "AGED",
@@ -482,11 +483,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 2,
       "repository": "portyu9/qa-automation-python-pytest",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:43:10Z",
           "freshness": "AGED",
@@ -502,7 +503,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 2,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-14T14:43:20Z",
           "freshness": "AGED",
@@ -535,11 +536,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 8,
+      "evidence_max_age_days": 9,
       "repository": "portyu9/qa-automation-node-supertest",
       "signals": [
         {
-          "age_days": 8,
+          "age_days": 9,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-07T14:14:48Z",
           "freshness": "AGED",
@@ -555,7 +556,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 8,
+          "age_days": 9,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-07T14:15:24Z",
           "freshness": "AGED",
@@ -588,11 +589,11 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 2,
+      "evidence_max_age_days": 3,
       "repository": "portyu9/qa-automation-java-restassured",
       "signals": [
         {
-          "age_days": 2,
+          "age_days": 3,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-13T19:06:14Z",
           "freshness": "AGED",
@@ -608,7 +609,7 @@
           "workflow": "ci.yml"
         },
         {
-          "age_days": 2,
+          "age_days": 3,
           "binding": "CURRENT_SUBJECT",
           "completed_at_utc": "2026-12-13T19:06:54Z",
           "freshness": "AGED",
@@ -647,37 +648,37 @@
         {
           "age_days": 1,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:29:24Z",
+          "completed_at_utc": "2026-12-15T21:55:30Z",
           "freshness": "AGED",
-          "head_sha": "5d8e0e067d3bb696f5e1c4914a292850b72780c5",
+          "head_sha": "fadba4ac4a543a32b0d2a0e0440f96faed172b72",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 49308486357,
-          "run_number": 268,
-          "run_url": "https://github.com/portyu9/qa-automation-node-playwright/actions/runs/49308486357",
+          "run_id": 49656691855,
+          "run_number": 272,
+          "run_url": "https://github.com/portyu9/qa-automation-node-playwright/actions/runs/49656691855",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
           "age_days": 1,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:29:29Z",
+          "completed_at_utc": "2026-12-15T21:55:17Z",
           "freshness": "AGED",
-          "head_sha": "5d8e0e067d3bb696f5e1c4914a292850b72780c5",
+          "head_sha": "fadba4ac4a543a32b0d2a0e0440f96faed172b72",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 49308494943,
-          "run_number": 245,
-          "run_url": "https://github.com/portyu9/qa-automation-node-playwright/actions/runs/49308494943",
+          "run_id": 49656697699,
+          "run_number": 250,
+          "run_url": "https://github.com/portyu9/qa-automation-node-playwright/actions/runs/49656697699",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "5d8e0e067d3bb696f5e1c4914a292850b72780c5",
+      "subject_revision": "fadba4ac4a543a32b0d2a0e0440f96faed172b72",
       "title": "PLAYWRIGHT QE"
     },
     {
@@ -700,37 +701,37 @@
         {
           "age_days": 1,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:27:34Z",
+          "completed_at_utc": "2026-12-15T14:10:13Z",
           "freshness": "AGED",
-          "head_sha": "07f701cad4949005504f4f4208ad4d7d8187c430",
+          "head_sha": "21b7c738053ac13bc115e08f067a0cddde62f2ec",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 49308281368,
-          "run_number": 337,
-          "run_url": "https://github.com/portyu9/k6-performance-testing-framework/actions/runs/49308281368",
+          "run_id": 49558928815,
+          "run_number": 340,
+          "run_url": "https://github.com/portyu9/k6-performance-testing-framework/actions/runs/49558928815",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
           "age_days": 1,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-14T14:27:56Z",
+          "completed_at_utc": "2026-12-15T14:09:44Z",
           "freshness": "AGED",
-          "head_sha": "07f701cad4949005504f4f4208ad4d7d8187c430",
+          "head_sha": "21b7c738053ac13bc115e08f067a0cddde62f2ec",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 49308289879,
-          "run_number": 345,
-          "run_url": "https://github.com/portyu9/k6-performance-testing-framework/actions/runs/49308289879",
+          "run_id": 49558936810,
+          "run_number": 349,
+          "run_url": "https://github.com/portyu9/k6-performance-testing-framework/actions/runs/49558936810",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "07f701cad4949005504f4f4208ad4d7d8187c430",
+      "subject_revision": "21b7c738053ac13bc115e08f067a0cddde62f2ec",
       "title": "K6 PERFORMANCE QE"
     }
   ],
