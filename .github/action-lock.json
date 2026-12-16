@@ -51,18 +51,18 @@
     },
     "github/codeql-action/analyze": {
       "repositoryId": 259445878,
-      "releaseId": 456917272,
-      "sha": "915412ff23e8b7659517e607487dbeae018f2934",
-      "tag": "v4.39.5",
-      "tagRefSha": "e274593ecfcbcdc39c8f034978d84614cebcb71d",
+      "releaseId": 475054678,
+      "sha": "819595899d1cfe1cc8699600736abce75d59edb3",
+      "tag": "v4.39.6",
+      "tagRefSha": "ffc7fcb0bf2af26a8781c331b5da2f3c9cbe7a2e",
       "tagRefType": "tag"
     },
     "github/codeql-action/init": {
       "repositoryId": 259445878,
-      "releaseId": 456917272,
-      "sha": "915412ff23e8b7659517e607487dbeae018f2934",
-      "tag": "v4.39.5",
-      "tagRefSha": "e274593ecfcbcdc39c8f034978d84614cebcb71d",
+      "releaseId": 475054678,
+      "sha": "819595899d1cfe1cc8699600736abce75d59edb3",
+      "tag": "v4.39.6",
+      "tagRefSha": "ffc7fcb0bf2af26a8781c331b5da2f3c9cbe7a2e",
       "tagRefType": "tag"
     },
     "shinpr/github-profile-stats": {
