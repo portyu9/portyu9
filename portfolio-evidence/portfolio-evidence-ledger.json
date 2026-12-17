@@ -4,12 +4,13 @@
     "CURRENT_SUBJECT": 27
   },
   "classification_policy": "four permanent profile systems plus nine rotating Spotlight systems",
-  "evidence_digest": "sha256:d673f62c26141ba76d934fac7a9bd92131190db9edb6b0706fecd0a3597cd7f0",
-  "evidence_id": "PL2-D673F62C26141BA7",
+  "evidence_digest": "sha256:be63157f7b8c84acc508e665b4fff0a72a89fa0830d6a4c3cfe3eb9d1f0dddbe",
+  "evidence_id": "PL2-BE63157F7B8C84AC",
   "evidence_semantics": "execution-result-subject-binding-freshness-v1",
   "freshness_basis": "UTC whole-day age from workflow evidence timestamp",
   "freshness_summary": {
-    "AGED": 27
+    "AGED": 23,
+    "SAME_DAY": 4
   },
   "kind": "portfolio-evidence-ledger",
   "owner": "portyu9",
@@ -37,38 +38,38 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/ai-qa-automation",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-16T08:48:36Z",
-          "freshness": "AGED",
+          "completed_at_utc": "2026-12-17T13:38:12Z",
+          "freshness": "SAME_DAY",
           "head_sha": "6d26135cec8eb60639a3cf0b8e4915dde820ea96",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 49756206259,
-          "run_number": 1407,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/49756206259",
+          "run_id": 50064806353,
+          "run_number": 1414,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/50064806353",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-16T08:48:36Z",
-          "freshness": "AGED",
+          "completed_at_utc": "2026-12-17T13:38:12Z",
+          "freshness": "SAME_DAY",
           "head_sha": "6d26135cec8eb60639a3cf0b8e4915dde820ea96",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 49756206259,
-          "run_number": 1407,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/49756206259",
+          "run_id": 50064806353,
+          "run_number": 1414,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/50064806353",
           "scope": "workflow",
           "workflow": "security.yml"
         }
@@ -217,43 +218,43 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 2,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/qa-automation-visual-and-accessibility-playwright-axe",
       "signals": [
         {
-          "age_days": 2,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-15T14:09:37Z",
-          "freshness": "AGED",
-          "head_sha": "ce18a3b03318408f42f15008a981f0c78d3b354b",
+          "completed_at_utc": "2026-12-17T14:10:11Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "5162df1ac7f0f228d5af0e26090d31668897d0a5",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 49559013122,
-          "run_number": 593,
-          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/49559013122",
+          "run_id": 50071868044,
+          "run_number": 600,
+          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/50071868044",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 2,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-15T14:10:11Z",
-          "freshness": "AGED",
-          "head_sha": "ce18a3b03318408f42f15008a981f0c78d3b354b",
+          "completed_at_utc": "2026-12-17T14:10:41Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "5162df1ac7f0f228d5af0e26090d31668897d0a5",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 49559017172,
-          "run_number": 478,
-          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/49559017172",
+          "run_id": 50071871609,
+          "run_number": 484,
+          "run_url": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe/actions/runs/50071871609",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "ce18a3b03318408f42f15008a981f0c78d3b354b",
+      "subject_revision": "5162df1ac7f0f228d5af0e26090d31668897d0a5",
       "title": "VISUAL + ACCESSIBILITY QE"
     },
     {
