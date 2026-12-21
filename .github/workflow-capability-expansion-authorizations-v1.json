@@ -281,6 +281,13 @@
       "rationale": "Authorize frozen #922's exact Capability Admission Spotlight topology schema hardening. Existing Git commit/compare GETs, triggers, permissions, candidate identity, publisher, mutations, merge authority and consumers are unchanged. Candidate/base topology, bot identity, compare counts, commit identity and README primitives must validate before scalar use. Workflow Capability unchanged; no new endpoint, method, secret, OIDC, check reduction, direct-main write, ruleset change or bypass."
     },
     {
+      "baseBomSha256": "bb34e33d348705cb74817e38f1292d93bfca45ace9a7816637eeb8134203527e",
+      "candidateBomSha256": "bb34e33d348705cb74817e38f1292d93bfca45ace9a7816637eeb8134203527e",
+      "expansionSha256": "b6d5137b68a68e1a56553d1257628c00183b17c216ceef0c2ffb561bd0fcadbb",
+      "id": "cap-central-controller-pending-queues-v1",
+      "rationale": "Authorize frozen #2251, independently measured by closed #2252/run50814539469: unchanged semantic BOM; two protected-source changes retain queue:max in the existing shared Dependabot writer jobs and enforce exact mutexes through the protected concurrency compiler. Preserve all current-main, signed-source, owner-review and required-check criteria. No new event, permission, credential, API mutation, direct-main, merge/ruleset or bypass authority."
+    },
+    {
       "baseBomSha256": "d557409a119667e5b2319a8dd150e2ade7a96a7ce4bc9ed5a6a1e49b2c4df78f",
       "candidateBomSha256": "d557409a119667e5b2319a8dd150e2ade7a96a7ce4bc9ed5a6a1e49b2c4df78f",
       "expansionSha256": "5dac1073c7f17e1a590d92854703468ddbea366e1e8fcdea996aaec6312efab4",
