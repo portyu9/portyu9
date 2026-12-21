@@ -105,7 +105,28 @@ def codeql_step_blocks(analyze: str) -> dict[str, str]:
     return dict(ordered)
 
 
+def validate_codeql_release_floor(release: str) -> None:
+    """Retain a patched stable scanner floor without freezing future signed releases."""
+    match = re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", release)
+    require(match is not None, "CodeQL scanner release must be an exact stable semantic version")
+    require(tuple(int(part) for part in match.groups()) >= (4, 39, 7),
+            "CodeQL scanner release is below the reviewed security floor")
+
+
+def self_test_codeql_release_floor() -> None:
+    for release in ("v4.39.7", "v4.39.8", "v4.40.0", "v5.0.0"):
+        validate_codeql_release_floor(release)
+    for release in ("v4.39.6", "v4.9.99", "v3.99.99", "v4", "main", "v4.39.7-rc.1", "v4.039.7", "4.39.7", "v4.39.7\n"):
+        try:
+            validate_codeql_release_floor(release)
+        except ValueError:
+            pass
+        else:
+            fail("scanner safety-floor regression accepted an old or ambiguous release")
+
+
 def validate_codeql(text: str) -> None:
+    validate_codeql_release_floor(CODEQL_RELEASE)
     require(text.startswith("name: CodeQL\n"), "CodeQL workflow name changed")
 
     require(text.count("  pull_request:\n") == 1, "CodeQL must run on every pull request")
@@ -2111,6 +2132,7 @@ def validate_governance(text: str) -> None:
 
 
 def self_test(good: str) -> None:
+    self_test_codeql_release_floor()
     autofix_admission_self_test()
     autofix_controller_self_test()
     autofix_runtime_controller_self_test()
