@@ -19,14 +19,14 @@
             {
               "kind": "remote",
               "path": "analyze",
-              "ref": "819595899d1cfe1cc8699600736abce75d59edb3",
+              "ref": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
               "repository": "github/codeql-action",
               "step": "Analyze"
             },
             {
               "kind": "remote",
               "path": "init",
-              "ref": "819595899d1cfe1cc8699600736abce75d59edb3",
+              "ref": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
               "repository": "github/codeql-action",
               "step": "Initialize CodeQL"
             }
