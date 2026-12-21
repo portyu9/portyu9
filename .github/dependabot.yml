@@ -4,11 +4,14 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
-      time: "09:00"
+      interval: "cron"
+      cronjob: "0 9 * * *"
       timezone: "America/New_York"
     cooldown:
       default-days: 7
+      exclude:
+        - "github/codeql-action/*"
+    rebase-strategy: "auto"
     groups:
       codeql-action-release:
         applies-to: version-updates
