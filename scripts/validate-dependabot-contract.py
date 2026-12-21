@@ -41,11 +41,14 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
-      time: "09:00"
+      interval: "cron"
+      cronjob: "0 9 * * *"
       timezone: "America/New_York"
     cooldown:
       default-days: 7
+      exclude:
+        - "github/codeql-action/*"
+    rebase-strategy: "auto"
     groups:
       codeql-action-release:
         applies-to: version-updates
@@ -3202,7 +3205,59 @@ def validate_governance(text: str) -> None:
         require(phrase in text, f"Dependabot governance documentation is missing: {phrase}")
 
 
+def self_test_discovery_policy() -> None:
+    """Retain weekend discovery and a scanner-only cooldown exemption."""
+    validate_dependabot(EXPECTED_DEPENDABOT)
+    for clause in (
+        '      interval: "cron"\n      cronjob: "0 9 * * *"\n',
+        '      timezone: "America/New_York"\n',
+        '      default-days: 7\n      exclude:\n        - "github/codeql-action/*"\n',
+        '    rebase-strategy: "auto"\n',
+        '    open-pull-requests-limit: 10\n',
+    ):
+        require(EXPECTED_DEPENDABOT.count(clause) == 1,
+                "canonical scanner discovery contract lost a reviewed policy clause")
+    mutations = (
+        ('interval: "cron"', 'interval: "daily"'),
+        ('interval: "cron"', 'interval: "weekly"'),
+        ('0 9 * * *', '0 9 * * 1-5'),
+        ('0 9 * * *', '0 9 * * 1'),
+        ('America/New_York', 'UTC'),
+        ('directory: "/"', 'directory: "/other"'),
+        ('package-ecosystem: "github-actions"', 'package-ecosystem: "npm"'),
+        ('default-days: 7', 'default-days: 0'),
+        ('default-days: 7', 'default-days: true'),
+        ('      exclude:\n        - "github/codeql-action/*"', '      exclude:\n        - "*"'),
+        ('      exclude:\n        - "github/codeql-action/*"', '      include:\n        - "github/codeql-action/*"'),
+        ('      exclude:\n        - "github/codeql-action/*"\n', ''),
+        ('      exclude:\n', '      exclude:\n        - "actions/*"\n'),
+        ('    rebase-strategy: "auto"', '    rebase-strategy: "disabled"'),
+        ('    rebase-strategy: "auto"', '    target-branch: stale\n    rebase-strategy: "auto"'),
+        ('open-pull-requests-limit: 10', 'open-pull-requests-limit: 0'),
+        ('    schedule:\n', '    schedule:\n    schedule:\n'),
+        ('    cooldown:\n', '    cooldown:\n    cooldown:\n'),
+        ('    cooldown:\n', '    # cooldown:\n'),
+        ('    cooldown:\n', '    cooldown: &hidden\n'),
+        ('updates:\n', 'updates: []\nupdates:\n'),
+        ('    groups:\n', '    <<: *hidden\n    groups:\n'),
+        ('codeql-action-release:', 'unreviewed-group:'),
+        ('applies-to: version-updates', 'applies-to: security-updates'),
+    )
+    for before, after in mutations:
+        require(before in EXPECTED_DEPENDABOT, "discovery mutation anchor disappeared")
+        changed = EXPECTED_DEPENDABOT.replace(before, after, 1)
+        require(changed != EXPECTED_DEPENDABOT, "discovery fixture was not mutated")
+        try:
+            validate_dependabot(changed)
+        except ValueError as exc:
+            require("canonical GitHub-Actions-only policy" in str(exc),
+                    "discovery mutation failed at an unexpected boundary")
+        else:
+            fail("scanner discovery self-test accepted unsafe schedule/cooldown/scope drift")
+
+
 def self_test() -> None:
+    self_test_discovery_policy()
     api_collection_self_test()
     pin_diff_self_test()
     pr_identity_self_test()

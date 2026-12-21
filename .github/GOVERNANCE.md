@@ -47,6 +47,10 @@ Every external `uses:` reference must execute an **exact commit SHA**. The revie
 
 Dependabot alerts and security-update settings are separate GitHub control-plane controls and should remain enabled where supported. GitHub does not provide the same vulnerability-alert semantics for every **SHA-pinned GitHub Actions** reference, so scheduled GitHub Actions update discovery remains an important independent signal rather than a replacement for exact pins or review.
 
+Root GitHub Actions discovery runs every calendar day, including weekends, at 09:00 America/New_York using an explicit cron schedule. Ordinary Action version updates retain the seven-day stabilization window; only `github/codeql-action/*` is excluded from that cooldown so scanner fixes are not deliberately delayed. Automatic native rebase, the dedicated atomic CodeQL release group, and the ten-PR limit remain explicit. The exact canonical configuration validator executes positive and adversarial tests for schedule, timezone, cooldown scope, grouping, rebase, duplicate/hidden mappings, redirected roots and disabled discovery.
+
+This accelerates discovery only. It does not change any scanner executable, accepted action lock, workflow trigger, permission, review identity, provenance proof, required check or merge authority. Scanner upgrades must still complete the existing signed native proposal, deterministic reconciliation and protected exact-head qualification path. Queue retention is a separately reviewed stage; this configuration change is not evidence that controller queues or native Dependency Review service access have been repaired.
+
 ## Action release provenance
 
 `scripts/validate-action-release-provenance.py` binds each executable Action SHA to its **same-line** reviewed release annotation and the canonical `.github/action-lock.json` v2 identity. Every external Action must therefore have an immutable 40-character commit, an **exact semantic-version** label, the exact public GitHub **repository ID**, and the exact GitHub **release ID**.
