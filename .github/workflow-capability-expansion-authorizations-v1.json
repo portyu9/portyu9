@@ -285,7 +285,7 @@
       "candidateBomSha256": "bb34e33d348705cb74817e38f1292d93bfca45ace9a7816637eeb8134203527e",
       "expansionSha256": "b6d5137b68a68e1a56553d1257628c00183b17c216ceef0c2ffb561bd0fcadbb",
       "id": "cap-central-controller-pending-queues-v1",
-      "rationale": "Authorize only frozen #2251 head9db1b58485a3bd41e5a4cd4dc8ddd8b9a1595a18/tree88cc4cc282fff2a52de5b013f302481ac93074d9, independently measured by accepted-main evaluator facc9f6c59ff884dbe4c1903bc8d8938d2a4d487 in closed read-only #2252/run50814539469/job156820982267. Semantic BOM unchanged; exactly two protected-source changes retain queue:max in the existing shared Dependabot writer mutex and enforce exact controller queue identities through the protected concurrency compiler. Candidate TCB e54c6991c4cf97927966365b5ce7893123404ebdbc05314e2d890f8acb94fc4e. Existing Autofix mutex, planning/terminal contracts, signed release closure, owner/current-main proofs, required checks and bounded mutations remain authoritative. No new event, permission, credential, API/mutation surface, candidate execution, review identity, direct-main write, merge/ruleset authority or bypass."
+      "rationale": "Authorize frozen #2251, independently measured by closed #2252/run50814539469: unchanged semantic BOM; two protected-source changes retain queue:max in the existing shared Dependabot writer jobs and enforce exact mutexes through the protected concurrency compiler. Preserve all current-main, signed-source, owner-review and required-check criteria. No new event, permission, credential, API mutation, direct-main, merge/ruleset or bypass authority."
     },
     {
       "baseBomSha256": "d557409a119667e5b2319a8dd150e2ade7a96a7ce4bc9ed5a6a1e49b2c4df78f",
