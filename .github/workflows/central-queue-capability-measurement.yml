@@ -1,0 +1,42 @@
+name: Read-only central queue capability measurement
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/central-queue-capability-measurement.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: measure-frozen-central-queue-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch immutable accepted-main evaluator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: facc9f6c59ff884dbe4c1903bc8d8938d2a4d487
+          path: trusted
+          persist-credentials: false
+      - name: Fetch immutable frozen candidate as inert data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 9db1b58485a3bd41e5a4cd4dc8ddd8b9a1595a18
+          path: candidate
+          persist-credentials: false
+      - name: Set up pinned Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+      - name: Measure exact frozen source with accepted authority only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C trusted rev-parse HEAD)" = facc9f6c59ff884dbe4c1903bc8d8938d2a4d487
+          test "$(git -C candidate rev-parse HEAD)" = 9db1b58485a3bd41e5a4cd4dc8ddd8b9a1595a18
+          tree_sha="$(git -C candidate rev-parse 'HEAD^{tree}')"
+          test "$tree_sha" = 88cc4cc282fff2a52de5b013f302481ac93074d9
+          python3 trusted/scripts/workflow_capability_admission.py candidate \
+            --candidate-tree-sha "$tree_sha" --measure
