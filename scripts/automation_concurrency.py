@@ -39,6 +39,121 @@ def job_block(text: str, job_id: str, next_job_id: str | None) -> str:
     return text[start:end]
 
 
+# These scheduling invariants preserve the existing authority-sharing groups.
+PENDING_CONTROLLER_JOBS = {
+    "dependabot-controller.yml": {
+        "controller": "dependabot-codeql-controller",
+        "workflow_rebase": "dependabot-codeql-controller",
+    },
+    "codeql-autofix.yml": {"controller": "codeql-autofix-controller"},
+}
+
+
+def validate_controller_pending_queue_text(filename: str, text: str) -> None:
+    """Reject lost pending work or split/canceling privileged controller mutexes."""
+    require(filename in PENDING_CONTROLLER_JOBS, "unreviewed pending-controller workflow")
+    reviewed = PENDING_CONTROLLER_JOBS[filename]
+    require(len(re.findall(r"(?m)^jobs:\s*$", text)) == 1,
+            f"{filename}: canonical jobs mapping is missing or duplicated")
+    require(re.search(r'''(?m)^(?:concurrency|'concurrency'|"concurrency")\s*:''', text) is None,
+            f"{filename}: workflow-wide concurrency can cancel or starve controller jobs")
+    body = text.split("\njobs:\n", 1)
+    require(len(body) == 2, f"{filename}: jobs mapping is not canonical")
+    source = body[1]
+    headers = list(re.finditer(r"(?m)^  ([A-Za-z_][A-Za-z0-9_-]*):\n", source))
+    names = [match.group(1) for match in headers]
+    require(len(names) == len(set(names)), f"{filename}: duplicate controller job identity")
+    blocks = {
+        match.group(1): source[match.start():headers[index + 1].start() if index + 1 < len(headers) else len(source)]
+        for index, match in enumerate(headers)
+    }
+    require(set(reviewed).issubset(blocks), f"{filename}: reviewed controller job is missing")
+    mutex_key = r'''(?m)^    (?:concurrency|'concurrency'|"concurrency")\s*:'''
+    queue_key = r'''(?m)^[ \t]*(?:queue|'queue'|"queue")\s*:'''
+    require(len(re.findall(mutex_key, text)) == len(reviewed),
+            f"{filename}: controller concurrency inventory changed")
+    require(len(re.findall(queue_key, text)) == len(reviewed),
+            f"{filename}: pending queue inventory changed")
+    for job_id, group in reviewed.items():
+        block = blocks[job_id]
+        require(len(re.findall(mutex_key, block)) == 1,
+                f"{filename}/{job_id}: exactly one controller mutex is required")
+        lines = block.splitlines()
+        starts = [index for index, line in enumerate(lines) if line == "    concurrency:"]
+        require(len(starts) == 1, f"{filename}/{job_id}: controller mutex is not canonical")
+        rows = []
+        for line in lines[starts[0] + 1:]:
+            if line.strip() and not line.startswith("      "):
+                break
+            if line.strip():
+                rows.append(line)
+        require(rows == [f"      group: {group}", "      cancel-in-progress: false", "      queue: max"],
+                f"{filename}/{job_id}: retain exact shared group, noncancellation and queue:max")
+
+
+def validate_controller_pending_queues(root: Path) -> None:
+    directory = root / ".github/workflows"
+    require(directory.is_dir() and not directory.is_symlink(),
+            "controller workflow directory must be repository-owned")
+    for filename in PENDING_CONTROLLER_JOBS:
+        path = directory / filename
+        require(path.is_file() and not path.is_symlink(),
+                f"pending-controller workflow missing or aliased: {filename}")
+        validate_controller_pending_queue_text(filename, path.read_text(encoding="utf-8"))
+
+
+def expect_controller_queue_failure(filename: str, source: str) -> None:
+    try:
+        validate_controller_pending_queue_text(filename, source)
+    except ValueError:
+        return
+    raise ValueError(f"pending-controller regression admitted unsafe policy: {filename}")
+
+
+def self_test_controller_pending_queues(root: Path) -> None:
+    """Mutate each actual controller job without replacing its authorization tests."""
+    validate_controller_pending_queues(root)
+    for filename, jobs in PENDING_CONTROLLER_JOBS.items():
+        source = (root / ".github/workflows" / filename).read_text(encoding="utf-8")
+        for job_id, group in jobs.items():
+            marker = f"  {job_id}:\n"
+            require(source.count(marker) == 1, "controller queue fixture job became ambiguous")
+            begin = source.index(marker)
+            following = re.search(r"(?m)^  [A-Za-z_][A-Za-z0-9_-]*:\n", source[begin + len(marker):])
+            end = begin + len(marker) + following.start() if following else len(source)
+            block = source[begin:end]
+            for before, after in (
+                ("      queue: max\n", ""),
+                ("      queue: max", "      queue: single"),
+                ("      queue: max", "      queue: ${{ inputs.queue }}"),
+                ("      queue: max", "      queue: max\n      queue: single"),
+                ("      queue: max", "      'queue': max"),
+                ("      queue: max", "      # queue: max"),
+                ("      cancel-in-progress: false", "      cancel-in-progress: true"),
+                ("      cancel-in-progress: false", "      cancel-in-progress: 'false'"),
+                (f"      group: {group}", f"      group: {group}-parallel"),
+                (f"      group: {group}", f"      group: {group}-${{{{ github.run_id }}}}"),
+                ("    concurrency:\n", "    concurrency: &hidden\n"),
+                ("    concurrency:\n", "    'concurrency':\n"),
+                ("    concurrency:\n", "    concurrency:\n    concurrency:\n"),
+                ("      queue: max", "      <<: *hidden\n      queue: max"),
+            ):
+                require(before in block, "controller queue mutation anchor disappeared")
+                changed = source[:begin] + block.replace(before, after, 1) + source[end:]
+                require(changed != source, "controller queue fixture did not mutate")
+                expect_controller_queue_failure(filename, changed)
+            expect_controller_queue_failure(filename, source[:begin] + source[end:])
+        for root_key in ("concurrency", "'concurrency'", '"concurrency"'):
+            expect_controller_queue_failure(
+                filename, root_key + ":\n  group: whole-workflow\n  cancel-in-progress: true\n" + source,
+            )
+        expect_controller_queue_failure(
+            filename,
+            source + "\n  extra_mutex:\n    concurrency:\n      group: unreviewed\n      cancel-in-progress: false\n      queue: max\n",
+        )
+        expect_controller_queue_failure(filename, source + "\nqueue: max\n")
+
+
 def validate_workflow_source(workflow_id: str, workflow: dict[str, Any], text: str) -> None:
     label = f"automation policy workflow {workflow_id} concurrency source"
     require(WORKFLOW_LEVEL_CONCURRENCY.search(text) is None,
@@ -121,6 +236,7 @@ def validate(policy: dict[str, Any], root: Path) -> None:
     require(policy_path.is_file() and not policy_path.is_symlink(),
             f"concurrency standing authorization is missing or aliased: {SPOTLIGHT_AUTHORIZATION}")
     validate_authorization_policy(policy_path.read_text(encoding="utf-8"))
+    validate_controller_pending_queues(root)
 
 
 def expect_source_failure(
@@ -148,6 +264,7 @@ def expect_policy_failure(text: str, expected: str) -> None:
 
 def self_test(policy: dict[str, Any], root: Path) -> None:
     validate(policy, root)
+    self_test_controller_pending_queues(root)
 
     malformed_prefix = copy.deepcopy(policy)
     malformed_prefix["branches"]["spotlightCandidatePrefix"] = "automation//spotlight-links/"

@@ -29,6 +29,7 @@ jobs:
     concurrency:
       group: dependabot-codeql-controller
       cancel-in-progress: false
+      queue: max
     permissions:
       actions: write
       checks: read
@@ -1842,6 +1843,7 @@ jobs:
     concurrency:
       group: dependabot-codeql-controller
       cancel-in-progress: false
+      queue: max
     environment: ruleset-admin-identity
     permissions:
       contents: read
