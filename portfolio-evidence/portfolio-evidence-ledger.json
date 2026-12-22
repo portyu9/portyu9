@@ -4,12 +4,13 @@
     "CURRENT_SUBJECT": 27
   },
   "classification_policy": "four permanent profile systems plus nine rotating Spotlight systems",
-  "evidence_digest": "sha256:6d6a96cc704e955c377b54f4bc6170fb16ba1aa08ca608d5b018a4e26a8869b6",
-  "evidence_id": "PL2-6D6A96CC704E955C",
+  "evidence_digest": "sha256:f76e5d78722ac2ce51c7ac23c85613cd2f54a6e88ede17d090ed4b557259a4c9",
+  "evidence_id": "PL2-F76E5D78722AC2CE",
   "evidence_semantics": "execution-result-subject-binding-freshness-v1",
   "freshness_basis": "UTC whole-day age from workflow evidence timestamp",
   "freshness_summary": {
-    "AGED": 27
+    "AGED": 23,
+    "SAME_DAY": 4
   },
   "kind": "portfolio-evidence-ledger",
   "owner": "portyu9",
@@ -37,43 +38,43 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/ai-qa-automation",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-21T15:58:34Z",
-          "freshness": "AGED",
-          "head_sha": "815b180db0c0f2851f97868958e7101fee4bcc0e",
+          "completed_at_utc": "2026-12-22T21:37:50Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "f2356406da78d705a175861c8f0b626f89d795e0",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 50839019923,
-          "run_number": 1451,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/50839019923",
+          "run_id": 51175295314,
+          "run_number": 1458,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/51175295314",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-21T15:58:34Z",
-          "freshness": "AGED",
-          "head_sha": "815b180db0c0f2851f97868958e7101fee4bcc0e",
+          "completed_at_utc": "2026-12-22T21:37:50Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "f2356406da78d705a175861c8f0b626f89d795e0",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 50839019923,
-          "run_number": 1451,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/50839019923",
+          "run_id": 51175295314,
+          "run_number": 1458,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/51175295314",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "815b180db0c0f2851f97868958e7101fee4bcc0e",
+      "subject_revision": "f2356406da78d705a175861c8f0b626f89d795e0",
       "title": "AI QA CONTROL PLANE"
     },
     {
@@ -535,43 +536,43 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 2,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/qa-automation-node-supertest",
       "signals": [
         {
-          "age_days": 2,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-20T23:26:37Z",
-          "freshness": "AGED",
-          "head_sha": "5a4edabb84c5388d185510794997a547be306f21",
+          "completed_at_utc": "2026-12-22T14:08:49Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "d6bd71ea7ce1f241a99deeb545fe1debf1b5116e",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 50694546713,
-          "run_number": 372,
-          "run_url": "https://github.com/portyu9/qa-automation-node-supertest/actions/runs/50694546713",
+          "run_id": 51077816493,
+          "run_number": 374,
+          "run_url": "https://github.com/portyu9/qa-automation-node-supertest/actions/runs/51077816493",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 2,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-20T23:27:44Z",
-          "freshness": "AGED",
-          "head_sha": "5a4edabb84c5388d185510794997a547be306f21",
+          "completed_at_utc": "2026-12-22T14:09:42Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "d6bd71ea7ce1f241a99deeb545fe1debf1b5116e",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 50694546800,
-          "run_number": 345,
-          "run_url": "https://github.com/portyu9/qa-automation-node-supertest/actions/runs/50694546800",
+          "run_id": 51077829969,
+          "run_number": 348,
+          "run_url": "https://github.com/portyu9/qa-automation-node-supertest/actions/runs/51077829969",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "5a4edabb84c5388d185510794997a547be306f21",
+      "subject_revision": "d6bd71ea7ce1f241a99deeb545fe1debf1b5116e",
       "title": "SUPERTEST API QE"
     },
     {
