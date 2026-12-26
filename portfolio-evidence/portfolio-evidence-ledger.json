@@ -4,12 +4,13 @@
     "CURRENT_SUBJECT": 27
   },
   "classification_policy": "four permanent profile systems plus nine rotating Spotlight systems",
-  "evidence_digest": "sha256:2eae55458a37562c650ba00ae26966f25cb44b59263a48a90d5953a7940749c5",
-  "evidence_id": "PL2-2EAE55458A37562C",
+  "evidence_digest": "sha256:da66c1462cab476d4c204c9461e6199d17512b9e3138c82e05f0106836a04a98",
+  "evidence_id": "PL2-DA66C1462CAB476D",
   "evidence_semantics": "execution-result-subject-binding-freshness-v1",
   "freshness_basis": "UTC whole-day age from workflow evidence timestamp",
   "freshness_summary": {
-    "AGED": 27
+    "AGED": 23,
+    "SAME_DAY": 4
   },
   "kind": "portfolio-evidence-ledger",
   "owner": "portyu9",
@@ -37,38 +38,38 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/ai-qa-automation",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-25T14:50:29Z",
-          "freshness": "AGED",
+          "completed_at_utc": "2026-12-26T18:26:19Z",
+          "freshness": "SAME_DAY",
           "head_sha": "7ab0e73432d424dec91defa92ee1afe4781bf5df",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 51801792604,
-          "run_number": 1476,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/51801792604",
+          "run_id": 51988988450,
+          "run_number": 1484,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/51988988450",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-25T14:50:29Z",
-          "freshness": "AGED",
+          "completed_at_utc": "2026-12-26T18:26:19Z",
+          "freshness": "SAME_DAY",
           "head_sha": "7ab0e73432d424dec91defa92ee1afe4781bf5df",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 51801792604,
-          "run_number": 1476,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/51801792604",
+          "run_id": 51988988450,
+          "run_number": 1484,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/51988988450",
           "scope": "workflow",
           "workflow": "security.yml"
         }
@@ -588,43 +589,43 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 5,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/qa-automation-java-restassured",
       "signals": [
         {
-          "age_days": 5,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-21T15:56:32Z",
-          "freshness": "AGED",
-          "head_sha": "0d51b2f0328abd1ced9cc4185d8ab88c2317b562",
+          "completed_at_utc": "2026-12-26T18:01:37Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "959f0dcf458481ecb76ce9f4c1119b90a8ee8214",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 50839617382,
-          "run_number": 334,
-          "run_url": "https://github.com/portyu9/qa-automation-java-restassured/actions/runs/50839617382",
+          "run_id": 51986505253,
+          "run_number": 337,
+          "run_url": "https://github.com/portyu9/qa-automation-java-restassured/actions/runs/51986505253",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 5,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-21T15:56:53Z",
-          "freshness": "AGED",
-          "head_sha": "0d51b2f0328abd1ced9cc4185d8ab88c2317b562",
+          "completed_at_utc": "2026-12-26T18:02:25Z",
+          "freshness": "SAME_DAY",
+          "head_sha": "959f0dcf458481ecb76ce9f4c1119b90a8ee8214",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 50839617434,
-          "run_number": 339,
-          "run_url": "https://github.com/portyu9/qa-automation-java-restassured/actions/runs/50839617434",
+          "run_id": 51986505314,
+          "run_number": 347,
+          "run_url": "https://github.com/portyu9/qa-automation-java-restassured/actions/runs/51986505314",
           "scope": "workflow",
           "workflow": "security.yml"
         }
       ],
-      "subject_revision": "0d51b2f0328abd1ced9cc4185d8ab88c2317b562",
+      "subject_revision": "959f0dcf458481ecb76ce9f4c1119b90a8ee8214",
       "title": "REST ASSURED QE"
     },
     {
