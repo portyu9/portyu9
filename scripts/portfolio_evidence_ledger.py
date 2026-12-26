@@ -38,13 +38,38 @@ SCHEDULED_NATIVE_AI_QA = frozenset({
 })
 
 
+def registered_security_workflow(repo: str | None, workflow: str | None) -> bool:
+    """Derive scheduled security coverage from the reviewed registry, never all workflows."""
+    if not isinstance(repo, str) or workflow != "security.yml":
+        return False
+    return any(
+        system["repo"] == repo
+        and any(spec["label"] == "SECURITY" and spec["workflow"] == workflow
+                for spec in system["evidence"])
+        for system in registry.systems()
+    )
+
+
 def trusted_workflow_events(repo: str | None, workflow: str | None) -> frozenset[str]:
-    """Only AI QA native current-main CI and Security may use scheduled evidence."""
+    """Admit registered native security schedules without widening CI or recovery authority."""
     if repo == "ai-qa-automation" and workflow == AI_QA_RECOVERY_WORKFLOW:
         return AI_QA_RECOVERY_EVENTS
-    if (repo, workflow) in SCHEDULED_NATIVE_AI_QA:
+    if (repo, workflow) in SCHEDULED_NATIVE_AI_QA or registered_security_workflow(repo, workflow):
         return TRUSTED_WORKFLOW_EVENTS | frozenset({"schedule"})
     return TRUSTED_WORKFLOW_EVENTS
+
+
+def scheduled_run_binding(run: dict[str, Any], repo: str | None) -> bool:
+    """A schedule is evidence only for the exact repository's own main branch."""
+    expected = f"{OWNER}/{repo}"
+    return (
+        isinstance(repo, str)
+        and run.get("head_branch") == "main"
+        and isinstance(run.get("repository"), dict)
+        and run["repository"].get("full_name") == expected
+        and isinstance(run.get("head_repository"), dict)
+        and run["head_repository"].get("full_name") == expected
+    )
 
 API_ATTEMPTS = automation_github_read.ATTEMPTS
 API_TIMEOUT_SECONDS = automation_github_read.TIMEOUT_SECONDS
@@ -213,6 +238,7 @@ def select_exact_workflow_run(
         and run.get("path") == expected_path
         and isinstance(run.get("event"), str)
         and run["event"] in trusted_workflow_events(repo, workflow)
+        and (run["event"] != "schedule" or scheduled_run_binding(run, repo))
         and isinstance(run.get("created_at"), str)
         and bool(run["created_at"])
     ]
@@ -238,6 +264,11 @@ def workflow_runs_for_subject_event(
     require(event in trusted_workflow_events(repo, workflow), f"{repo}: workflow-run event is not trusted: {event}")
     fetch_page = fetcher or fetch_json
     base = f"https://api.github.com/repos/{OWNER}/{repo}/actions/runs"
+    if event == "schedule":
+        # Busy unchanged main revisions accumulate unrelated controller schedules.
+        # Scope the API collection itself, not just its eventual selector.
+        encoded_workflow = urllib.parse.quote(str(workflow), safe="")
+        base = f"https://api.github.com/repos/{OWNER}/{repo}/actions/workflows/{encoded_workflow}/runs"
     encoded_event = urllib.parse.quote(event, safe="")
 
     for snapshot_attempt in range(WORKFLOW_RUN_SNAPSHOT_ATTEMPTS):
@@ -311,6 +342,12 @@ def workflow_runs_for_subject_event(
                         run.get("event") == event,
                         f"{repo}: event-filtered workflow-run collection returned a different event",
                     )
+                    if event == "schedule":
+                        require(
+                            run.get("path") == f".github/workflows/{workflow}"
+                            and scheduled_run_binding(run, repo),
+                            f"{repo}: scheduled workflow collection returned an unbound subject",
+                        )
                     collected.append(run)
 
             require(
@@ -1013,7 +1050,7 @@ def ai_qa_recovery_self_test() -> None:
 
 
 def scheduled_native_main_ci_self_test() -> None:
-    """Scheduled recovery is limited to exact AI QA CI/Security; reject others."""
+    """Admit only registered security and the existing AI QA CI schedule exception."""
     subject = "1" * 40
     scheduled = {
         "id": 197,
@@ -1021,6 +1058,9 @@ def scheduled_native_main_ci_self_test() -> None:
         "head_sha": subject,
         "event": "schedule",
         "created_at": "2026-10-27T23:13:00Z",
+        "head_branch": "main",
+        "repository": {"full_name": "portyu9/ai-qa-automation"},
+        "head_repository": {"full_name": "portyu9/ai-qa-automation"},
     }
     require(
         trusted_workflow_events("ai-qa-automation", "ci.yml")
@@ -1052,7 +1092,7 @@ def scheduled_native_main_ci_self_test() -> None:
     )
     for repo, workflow in (
         ("qa-automation-ai-agent-evals", "ci.yml"),
-        ("qa-automation-ai-agent-evals", "security.yml"),
+        ("unregistered-repository", "security.yml"),
         ("ai-qa-automation", "codeql.yml"),
         ("portyu9", "ci.yml"),
         (None, "ci.yml"),
@@ -1131,6 +1171,87 @@ def scheduled_native_main_ci_self_test() -> None:
     else:
         raise ValueError("unrelated repository was allowed to request scheduled evidence")
 
+
+
+def registered_security_schedule_self_test() -> None:
+    """A newer exact-main scheduled failure must supersede older passing push evidence."""
+    subject = "1" * 40
+    reviewed = registry.systems()
+    for system in reviewed:
+        repo = system["repo"]
+        full_name = f"{OWNER}/{repo}"
+        old = {
+            "id": 100, "run_number": 1,
+            "head_sha": subject, "head_branch": "main",
+            "repository": {"full_name": full_name},
+            "head_repository": {"full_name": full_name},
+            "path": ".github/workflows/security.yml", "event": "push",
+            "created_at": "2026-12-21T00:00:00Z",
+            "status": "completed", "conclusion": "success",
+        }
+        newer = {
+            **old, "id": 101, "run_number": 2, "event": "schedule",
+            "created_at": "2026-12-26T00:00:00Z", "conclusion": "failure",
+        }
+        require(registered_security_workflow(repo, "security.yml"),
+                f"{repo}: registered native security schedule is not covered")
+        require(select_exact_workflow_run([old, newer], subject, "security.yml", repo=repo) == newer,
+                f"{repo}: old passing push hid a newer scheduled failure")
+        for conclusion in ("success", "failure", "cancelled", "timed_out", "skipped"):
+            candidate = {**newer, "conclusion": conclusion}
+            require(select_exact_workflow_run([old, candidate], subject, "security.yml", repo=repo) == candidate,
+                    f"{repo}: selector filtered the actual scheduled result {conclusion}")
+        invalid = (
+            {**newer, "head_sha": "2" * 40},
+            {**newer, "head_branch": "candidate"},
+            {**newer, "repository": {"full_name": "foreign/repo"}},
+            {**newer, "head_repository": {"full_name": "foreign/repo"}},
+            {**newer, "repository": None},
+            {**newer, "head_repository": None},
+            {**newer, "path": ".github/workflows/dependency-governance.yml"},
+            {**newer, "event": "workflow_run"},
+        )
+        for candidate in invalid:
+            require(select_exact_workflow_run([old, candidate], subject, "security.yml", repo=repo) == old,
+                    f"{repo}: foreign or unreviewed schedule evidence was accepted")
+        require(select_workflow_run([newer], subject) == {},
+                "unbound fallback gained scheduled evidence authority")
+        requested: list[str] = []
+
+        def fetch(url: str, token: str | None) -> dict[str, Any]:
+            require(token is None, "registered security fixture unexpectedly has credentials")
+            requested.append(url)
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            require(query.get("head_sha") == [subject], "security collector lost exact subject")
+            event = query["event"][0]
+            if event == "schedule":
+                require(urllib.parse.urlsplit(url).path.endswith("/actions/workflows/security.yml/runs"),
+                        "unrelated controller schedules consumed security pagination budget")
+                return {"total_count": 1, "workflow_runs": [newer]}
+            return {"total_count": 1, "workflow_runs": [old]} if event == "push" else {
+                "total_count": 0, "workflow_runs": [],
+            }
+
+        runs = workflow_runs_for_subject(repo, subject, None, workflow="security.yml", fetcher=fetch)
+        require(len(requested) == 3 and len(runs) == 2,
+                "registered security collector lost a trusted event partition")
+        require(select_exact_workflow_run(runs, subject, "security.yml", repo=repo) == newer,
+                "scheduled failure was lost between collection and selection")
+        for candidate in invalid[1:7]:
+            try:
+                workflow_runs_for_subject_event(
+                    repo, subject, "schedule", None, workflow="security.yml",
+                    fetcher=lambda url, token, row=candidate: {"total_count": 1, "workflow_runs": [row]},
+                )
+            except ValueError:
+                pass
+            else:
+                raise ValueError("scheduled collection accepted foreign repository/branch/workflow")
+    for repo, workflow in (("unknown", "security.yml"), (None, "security.yml"),
+                           ("qa-automation-mobile-appium", "dependency-governance.yml"),
+                           ("qa-automation-mobile-appium", "ci.yml")):
+        require("schedule" not in trusted_workflow_events(repo, workflow),
+                "registered security admission escaped its reviewed surface")
 
 def binding_state(subject: str, head_sha: str, has_run: bool) -> str:
     if not has_run:
@@ -1281,6 +1402,7 @@ def build_ledger(day: dt.date, token: str | None, offline: bool) -> dict[str, An
     workflow_run_primitive_self_test()
     workflow_runs_for_subject_self_test()
     scheduled_native_main_ci_self_test()
+    registered_security_schedule_self_test()
     ai_qa_recovery_self_test()
     workflow_jobs_self_test()
     evidence.self_test()
