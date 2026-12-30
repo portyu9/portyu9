@@ -105,14 +105,14 @@
       "spotlight": {"domain":"WEB / UI · CYPRESS","signature":"Retryability · isolation · deterministic target ownership","accent":"#148A77","accent2":"#28D7FF","accent3":"#8C7CFF","glyph":"retry-loop","topology":"retry-circuit"}
     },
     {
-      "repo": "qa-automation-OWASP-ZAP-python-pytest",
-      "title": "PYTHON + PYTEST QE",
+      "repo": "qa-automation-owasp-zap-dast-python-pytest",
+      "title": "OWASP ZAP DAST",
       "classification": "rotating",
       "evidence": [
         {"label": "CI", "workflow": "ci.yml"},
         {"label": "SECURITY", "workflow": "security.yml"}
       ],
-      "spotlight": {"domain":"LAYERED QE · PYTEST","signature":"Failure attribution · persistence · browser · security","accent":"#1F7AD6","accent2":"#28D7FF","accent3":"#8C7CFF","glyph":"bracket-check","topology":"layered-ladder"}
+      "spotlight": {"domain":"SECURITY · OWASP ZAP DAST","signature":"Isolated DAST · detection controls · reviewed findings","accent":"#1F7AD6","accent2":"#28D7FF","accent3":"#8C7CFF","glyph":"bracket-check","topology":"layered-ladder"}
     },
     {
       "repo": "qa-automation-node-supertest",
