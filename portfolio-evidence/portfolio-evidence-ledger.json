@@ -4,8 +4,8 @@
     "CURRENT_SUBJECT": 27
   },
   "classification_policy": "four permanent profile systems plus nine rotating Spotlight systems",
-  "evidence_digest": "sha256:44c9d9843fb58585565803bcfa6e9b5a19686c9a50202c12c50e3ed354b23b04",
-  "evidence_id": "PL2-44C9D9843FB58585",
+  "evidence_digest": "sha256:50e1df55872fd3764e6b6113be2543f919e2efe9dbd9b4073d59d9fb6a0430d5",
+  "evidence_id": "PL2-50E1DF55872FD376",
   "evidence_semantics": "execution-result-subject-binding-freshness-v1",
   "freshness_basis": "UTC whole-day age from workflow evidence timestamp",
   "freshness_summary": {
@@ -15,7 +15,7 @@
   "kind": "portfolio-evidence-ledger",
   "owner": "portyu9",
   "portfolio_registry": {
-    "digest": "sha256:aa32e0dce86938a3034ea0619e233d70cdcc57acc5a80b46c3c18f46480ebf1a",
+    "digest": "sha256:fc59fb42a44c2ac0ef8170e018ad64cbc11c0313016ae61d23d33455923190dc",
     "version": "portfolio-systems-v1"
   },
   "result_summary": {
@@ -484,7 +484,7 @@
         }
       ],
       "evidence_max_age_days": 10,
-      "repository": "portyu9/qa-automation-python-pytest",
+      "repository": "portyu9/qa-automation-OWASP-ZAP-python-pytest",
       "signals": [
         {
           "age_days": 10,
@@ -498,7 +498,7 @@
           "result": "PASSING",
           "run_id": 50693967532,
           "run_number": 773,
-          "run_url": "https://github.com/portyu9/qa-automation-python-pytest/actions/runs/50693967532",
+          "run_url": "https://github.com/portyu9/qa-automation-OWASP-ZAP-python-pytest/actions/runs/50693967532",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
@@ -514,7 +514,7 @@
           "result": "PASSING",
           "run_id": 52549806327,
           "run_number": 718,
-          "run_url": "https://github.com/portyu9/qa-automation-python-pytest/actions/runs/52549806327",
+          "run_url": "https://github.com/portyu9/qa-automation-OWASP-ZAP-python-pytest/actions/runs/52549806327",
           "scope": "workflow",
           "workflow": "security.yml"
         }
