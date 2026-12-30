@@ -42,7 +42,7 @@ ALLOWED_REPOS = {
     "portyu9/qa-automation-api-postman-newman",
     "portyu9/qa-automation-mobile-appium",
     "portyu9/qa-automation-ui-cypress",
-    "portyu9/qa-automation-python-pytest",
+    "portyu9/qa-automation-OWASP-ZAP-python-pytest",
     "portyu9/qa-automation-node-supertest",
     "portyu9/qa-automation-java-restassured",
     "portyu9/qa-automation-node-playwright",
