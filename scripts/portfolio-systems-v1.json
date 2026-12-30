@@ -105,7 +105,7 @@
       "spotlight": {"domain":"WEB / UI · CYPRESS","signature":"Retryability · isolation · deterministic target ownership","accent":"#148A77","accent2":"#28D7FF","accent3":"#8C7CFF","glyph":"retry-loop","topology":"retry-circuit"}
     },
     {
-      "repo": "qa-automation-python-pytest",
+      "repo": "qa-automation-OWASP-ZAP-python-pytest",
       "title": "PYTHON + PYTEST QE",
       "classification": "rotating",
       "evidence": [
