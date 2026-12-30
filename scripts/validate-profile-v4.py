@@ -245,14 +245,14 @@ def validate_references(readme: str) -> None:
 
 def validate_taxonomy_scale(readme: str) -> None:
     """Protect the reviewed H2 hierarchy and responsive desktop/mobile badge scale."""
-    require(readme.count('<h2 align="center">◈&nbsp;&nbsp;QE Domains</h2>') == 1,
-            "QE Domains must match the centered H2 hierarchy")
-    require(readme.count('<h2 align="center">▦&nbsp;&nbsp;Test Architecture</h2>') == 1,
-            "Test Architecture must match the centered H2 hierarchy")
-    require('<h3 align="center"><big>◈&nbsp;&nbsp;QE Domains</big></h3>' not in readme,
-            "Legacy QE Domains H3 hierarchy returned")
-    require('<h3 align="center"><big>▦&nbsp;&nbsp;Test Architecture</big></h3>' not in readme,
-            "Legacy Test Architecture H3 hierarchy returned")
+    require(readme.count('<h2 align="center">◈&nbsp;&nbsp;Domains</h2>') == 1,
+            "Domains must match the centered H2 hierarchy")
+    require(readme.count('<h2 align="center">▦&nbsp;&nbsp;QE Architecture</h2>') == 1,
+            "QE Architecture must match the centered H2 hierarchy")
+    require('<h3 align="center"><big>◈&nbsp;&nbsp;Domains</big></h3>' not in readme,
+            "Legacy Domains H3 hierarchy returned")
+    require('<h3 align="center"><big>▦&nbsp;&nbsp;QE Architecture</big></h3>' not in readme,
+            "Legacy QE Architecture H3 hierarchy returned")
     require(readme.count('<big>Designed for Reproducibility · Attribution · Evidence-backed Decisions</big>') == 1,
             "Taxonomy evidence-design tagline scale changed")
 
