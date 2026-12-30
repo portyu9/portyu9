@@ -24,15 +24,15 @@ EVIDENCE_LINKS = {
     "GraphQL": "https://github.com/portyu9/qa-automation-graphql",
     "Mobile": "https://github.com/portyu9/qa-automation-mobile-appium",
     "CI/CD": "https://github.com/portyu9/qa-automation-ui-cypress",
-    "Unit": "https://github.com/portyu9/qa-automation-OWASP-ZAP-python-pytest",
+    "Unit": "https://github.com/portyu9/qa-automation-owasp-zap-dast-python-pytest",
     "Component": "https://github.com/portyu9/qa-automation-node-supertest",
     "Integration": "https://github.com/portyu9/qa-automation-java-restassured",
     "Contract": "https://github.com/portyu9/qa-automation-node-supertest",
     "E2E": "https://github.com/portyu9/qa-automation-node-playwright",
-    "Database / Persistence": "https://github.com/portyu9/qa-automation-OWASP-ZAP-python-pytest",
+    "Database / Persistence": "https://github.com/portyu9/qa-automation-owasp-zap-dast-python-pytest",
     "Visual Regression": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe",
     "Accessibility": "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe",
-    "Security": "https://github.com/portyu9/qa-automation-OWASP-ZAP-python-pytest",
+    "Security": "https://github.com/portyu9/qa-automation-owasp-zap-dast-python-pytest",
     "Performance": "https://github.com/portyu9/qa-automation-load-k6",
 }
 
@@ -47,7 +47,7 @@ SUBSTANTIVE_PUBLIC_QE_REPOS = {
     "https://github.com/portyu9/qa-automation-mobile-appium",
     "https://github.com/portyu9/qa-automation-node-playwright",
     "https://github.com/portyu9/qa-automation-node-supertest",
-    "https://github.com/portyu9/qa-automation-OWASP-ZAP-python-pytest",
+    "https://github.com/portyu9/qa-automation-owasp-zap-dast-python-pytest",
     "https://github.com/portyu9/qa-automation-ui-cypress",
     "https://github.com/portyu9/qa-automation-visual-and-accessibility-playwright-axe",
 }
