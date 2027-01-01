@@ -4,12 +4,13 @@
     "CURRENT_SUBJECT": 27
   },
   "classification_policy": "four permanent profile systems plus nine rotating Spotlight systems",
-  "evidence_digest": "sha256:ce54e1bacd7ae3bc920dc6a30bcc05ae45dd2096eff45e4a649c1e0bbe58c352",
-  "evidence_id": "PL2-CE54E1BACD7AE3BC",
+  "evidence_digest": "sha256:b8cf5d06b9c1b854fd8e0c873cec431e5d898f16c676e456ed512690a240b33e",
+  "evidence_id": "PL2-B8CF5D06B9C1B854",
   "evidence_semantics": "execution-result-subject-binding-freshness-v1",
   "freshness_basis": "UTC whole-day age from workflow evidence timestamp",
   "freshness_summary": {
-    "AGED": 27
+    "AGED": 25,
+    "SAME_DAY": 2
   },
   "kind": "portfolio-evidence-ledger",
   "owner": "portyu9",
@@ -38,38 +39,38 @@
           "workflow": "security.yml"
         }
       ],
-      "evidence_max_age_days": 1,
+      "evidence_max_age_days": 0,
       "repository": "portyu9/ai-qa-automation",
       "signals": [
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-31T03:00:15Z",
-          "freshness": "AGED",
+          "completed_at_utc": "2027-01-01T04:02:11Z",
+          "freshness": "SAME_DAY",
           "head_sha": "215717d7e6827512f62a7d70f187a120c5f06af0",
           "label": "CI",
           "offline": false,
           "ordinal": 1,
           "result": "PASSING",
-          "run_id": 52889808491,
-          "run_number": 1513,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/52889808491",
+          "run_id": 53085317272,
+          "run_number": 1519,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/53085317272",
           "scope": "workflow",
           "workflow": "ci.yml"
         },
         {
-          "age_days": 1,
+          "age_days": 0,
           "binding": "CURRENT_SUBJECT",
-          "completed_at_utc": "2026-12-31T03:00:15Z",
-          "freshness": "AGED",
+          "completed_at_utc": "2027-01-01T04:02:11Z",
+          "freshness": "SAME_DAY",
           "head_sha": "215717d7e6827512f62a7d70f187a120c5f06af0",
           "label": "SECURITY",
           "offline": false,
           "ordinal": 2,
           "result": "PASSING",
-          "run_id": 52889808491,
-          "run_number": 1513,
-          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/52889808491",
+          "run_id": 53085317272,
+          "run_number": 1519,
+          "run_url": "https://github.com/portyu9/ai-qa-automation/actions/runs/53085317272",
           "scope": "workflow",
           "workflow": "security.yml"
         }
