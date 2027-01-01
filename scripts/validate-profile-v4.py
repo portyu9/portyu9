@@ -272,8 +272,14 @@ def validate_taxonomy_scale(readme: str) -> None:
         # 29px is the reviewed desktop target that yields an effective ~16px label.
         # Mobile remains at its existing 29px target and proportions.
         mobile_width = round(base_width * 29 / 20)
+        # Security moved into Domains. Its desktop source follows the square
+        # domain badges while its mobile fallback retains the original URL.
+        desktop_url = (
+            "https://img.shields.io/badge/-Security-EA2B2B?style=flat-square"
+            if label == "Security" else url
+        )
         source = (
-            f'<source media="(min-width: 641px)" srcset="{url}" '
+            f'<source media="(min-width: 641px)" srcset="{desktop_url}" '
             f'width="{desktop_width}" height="29">'
         )
         fallback = (
